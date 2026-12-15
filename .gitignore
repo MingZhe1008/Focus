@@ -1,0 +1,8 @@
+/target/
+/dist/
+*.pdb
+*.log
+*.WebView2/
+__pycache__/
+/bench-local/
+*.efu

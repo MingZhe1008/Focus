@@ -1,0 +1,1720 @@
+{
+  "version": "0.2.0",
+  "records": 148466,
+  "sha256": "9a7f078038c10f61c43a213259a4b1b6bfef4ff0cad31bfe5a4674bc6019361a",
+  "size": [
+    1124,
+    689,
+    1
+  ],
+  "webview": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "warmup": 1,
+  "rounds": 3,
+  "attempts": 243,
+  "p50": 11.1,
+  "p95": 18.1,
+  "description": "Focus 单端。按用例顺序触发 input 事件，从提交查询到首屏 DOM 更新，使用页脚计时（毫秒，保留一位小数）。不含物理按键、输入法和显示器刷新。逐次核对命中总数。",
+  "rows": [
+    {
+      "round": 1,
+      "index": 0,
+      "query": "a",
+      "ms": 12.9,
+      "hits": 97900
+    },
+    {
+      "round": 1,
+      "index": 1,
+      "query": "e",
+      "ms": 11.5,
+      "hits": 108583
+    },
+    {
+      "round": 1,
+      "index": 2,
+      "query": "s",
+      "ms": 9.3,
+      "hits": 105313
+    },
+    {
+      "round": 1,
+      "index": 3,
+      "query": "c",
+      "ms": 11.3,
+      "hits": 99519
+    },
+    {
+      "round": 1,
+      "index": 4,
+      "query": "1",
+      "ms": 12.9,
+      "hits": 70817
+    },
+    {
+      "round": 1,
+      "index": 5,
+      "query": "8",
+      "ms": 10.3,
+      "hits": 60341
+    },
+    {
+      "round": 1,
+      "index": 6,
+      "query": "32",
+      "ms": 11.3,
+      "hits": 8619
+    },
+    {
+      "round": 1,
+      "index": 7,
+      "query": "64",
+      "ms": 11.9,
+      "hits": 49261
+    },
+    {
+      "round": 1,
+      "index": 8,
+      "query": "en",
+      "ms": 10.9,
+      "hits": 27156
+    },
+    {
+      "round": 1,
+      "index": 9,
+      "query": "nt",
+      "ms": 8.9,
+      "hits": 22726
+    },
+    {
+      "round": 1,
+      "index": 10,
+      "query": "ui",
+      "ms": 8.5,
+      "hits": 20815
+    },
+    {
+      "round": 1,
+      "index": 11,
+      "query": "ms",
+      "ms": 8.1,
+      "hits": 13809
+    },
+    {
+      "round": 1,
+      "index": 12,
+      "query": "er",
+      "ms": 11.7,
+      "hits": 28659
+    },
+    {
+      "round": 1,
+      "index": 13,
+      "query": "se",
+      "ms": 10,
+      "hits": 15213
+    },
+    {
+      "round": 1,
+      "index": 14,
+      "query": "co",
+      "ms": 9.6,
+      "hits": 21037
+    },
+    {
+      "round": 1,
+      "index": 15,
+      "query": "on",
+      "ms": 11.1,
+      "hits": 42648
+    },
+    {
+      "round": 1,
+      "index": 16,
+      "query": ".dll",
+      "ms": 11.3,
+      "hits": 37121
+    },
+    {
+      "round": 1,
+      "index": 17,
+      "query": ".exe",
+      "ms": 10.8,
+      "hits": 7062
+    },
+    {
+      "round": 1,
+      "index": 18,
+      "query": ".mui",
+      "ms": 14.2,
+      "hits": 16915
+    },
+    {
+      "round": 1,
+      "index": 19,
+      "query": ".sys",
+      "ms": 11.8,
+      "hits": 3296
+    },
+    {
+      "round": 1,
+      "index": 20,
+      "query": ".inf",
+      "ms": 12.7,
+      "hits": 6660
+    },
+    {
+      "round": 1,
+      "index": 21,
+      "query": ".cat",
+      "ms": 12,
+      "hits": 10998
+    },
+    {
+      "round": 1,
+      "index": 22,
+      "query": ".xml",
+      "ms": 10.9,
+      "hits": 1292
+    },
+    {
+      "round": 1,
+      "index": 23,
+      "query": ".man",
+      "ms": 16.3,
+      "hits": 42544
+    },
+    {
+      "round": 1,
+      "index": 24,
+      "query": ".ttf",
+      "ms": 13.4,
+      "hits": 372
+    },
+    {
+      "round": 1,
+      "index": 25,
+      "query": ".png",
+      "ms": 12.5,
+      "hits": 3489
+    },
+    {
+      "round": 1,
+      "index": 26,
+      "query": ".dat",
+      "ms": 16.5,
+      "hits": 685
+    },
+    {
+      "round": 1,
+      "index": 27,
+      "query": ".manifest",
+      "ms": 10.7,
+      "hits": 41528
+    },
+    {
+      "round": 1,
+      "index": 28,
+      "query": "windows",
+      "ms": 9.8,
+      "hits": 39787
+    },
+    {
+      "round": 1,
+      "index": 29,
+      "query": "microsoft",
+      "ms": 11,
+      "hits": 41194
+    },
+    {
+      "round": 1,
+      "index": 30,
+      "query": "network",
+      "ms": 11.9,
+      "hits": 1154
+    },
+    {
+      "round": 1,
+      "index": 31,
+      "query": "system",
+      "ms": 14.3,
+      "hits": 6074
+    },
+    {
+      "round": 1,
+      "index": 32,
+      "query": "service",
+      "ms": 23.5,
+      "hits": 2899
+    },
+    {
+      "round": 1,
+      "index": 33,
+      "query": "update",
+      "ms": 20,
+      "hits": 599
+    },
+    {
+      "round": 1,
+      "index": 34,
+      "query": "driver",
+      "ms": 17.7,
+      "hits": 609
+    },
+    {
+      "round": 1,
+      "index": 35,
+      "query": "client",
+      "ms": 18.2,
+      "hits": 3341
+    },
+    {
+      "round": 1,
+      "index": 36,
+      "query": "configuration",
+      "ms": 18.1,
+      "hits": 555
+    },
+    {
+      "round": 1,
+      "index": 37,
+      "query": "event",
+      "ms": 21.7,
+      "hits": 1127
+    },
+    {
+      "round": 1,
+      "index": 38,
+      "query": "management",
+      "ms": 15.2,
+      "hits": 1163
+    },
+    {
+      "round": 1,
+      "index": 39,
+      "query": "server",
+      "ms": 13.2,
+      "hits": 922
+    },
+    {
+      "round": 1,
+      "index": 40,
+      "query": "kernel",
+      "ms": 14.2,
+      "hits": 490
+    },
+    {
+      "round": 1,
+      "index": 41,
+      "query": "terminal",
+      "ms": 14.8,
+      "hits": 125
+    },
+    {
+      "round": 1,
+      "index": 42,
+      "query": "settings",
+      "ms": 16.6,
+      "hits": 1190
+    },
+    {
+      "round": 1,
+      "index": 43,
+      "query": "package",
+      "ms": 16.4,
+      "hits": 5295
+    },
+    {
+      "round": 1,
+      "index": 44,
+      "query": "resources",
+      "ms": 13.3,
+      "hits": 16119
+    },
+    {
+      "round": 1,
+      "index": 45,
+      "query": "print",
+      "ms": 11.3,
+      "hits": 1075
+    },
+    {
+      "round": 1,
+      "index": 46,
+      "query": "display",
+      "ms": 15.2,
+      "hits": 330
+    },
+    {
+      "round": 1,
+      "index": 47,
+      "query": "runtime",
+      "ms": 17.6,
+      "hits": 606
+    },
+    {
+      "round": 1,
+      "index": 48,
+      "query": "framework",
+      "ms": 13.7,
+      "hits": 528
+    },
+    {
+      "round": 1,
+      "index": 49,
+      "query": "shell",
+      "ms": 18.2,
+      "hits": 2119
+    },
+    {
+      "round": 1,
+      "index": 50,
+      "query": "image",
+      "ms": 14.5,
+      "hits": 258
+    },
+    {
+      "round": 1,
+      "index": 51,
+      "query": "control",
+      "ms": 11.1,
+      "hits": 1370
+    },
+    {
+      "round": 1,
+      "index": 52,
+      "query": "user32",
+      "ms": 10,
+      "hits": 31
+    },
+    {
+      "round": 1,
+      "index": 53,
+      "query": "kernel32",
+      "ms": 9.4,
+      "hits": 43
+    },
+    {
+      "round": 1,
+      "index": 54,
+      "query": "notepad",
+      "ms": 8.7,
+      "hits": 35
+    },
+    {
+      "round": 1,
+      "index": 55,
+      "query": "explorer",
+      "ms": 11.3,
+      "hits": 232
+    },
+    {
+      "round": 1,
+      "index": 56,
+      "query": "conhost",
+      "ms": 9.2,
+      "hits": 11
+    },
+    {
+      "round": 1,
+      "index": 57,
+      "query": "calc.exe",
+      "ms": 8.6,
+      "hits": 7
+    },
+    {
+      "round": 1,
+      "index": 58,
+      "query": "winhttp",
+      "ms": 5.7,
+      "hits": 41
+    },
+    {
+      "round": 1,
+      "index": 59,
+      "query": "example-zero-3b1f",
+      "ms": 9.2,
+      "hits": 0
+    },
+    {
+      "round": 1,
+      "index": 60,
+      "query": "wi",
+      "ms": 11.9,
+      "hits": 43058
+    },
+    {
+      "round": 1,
+      "index": 61,
+      "query": "win",
+      "ms": 16.5,
+      "hits": 41847
+    },
+    {
+      "round": 1,
+      "index": 62,
+      "query": "wind",
+      "ms": 10.1,
+      "hits": 39849
+    },
+    {
+      "round": 1,
+      "index": 63,
+      "query": "windo",
+      "ms": 11.3,
+      "hits": 39822
+    },
+    {
+      "round": 1,
+      "index": 64,
+      "query": "window",
+      "ms": 7.5,
+      "hits": 39822
+    },
+    {
+      "round": 1,
+      "index": 65,
+      "query": "windows",
+      "ms": 6.1,
+      "hits": 39787
+    },
+    {
+      "round": 1,
+      "index": 66,
+      "query": "micro",
+      "ms": 8.3,
+      "hits": 41229
+    },
+    {
+      "round": 1,
+      "index": 67,
+      "query": "micros",
+      "ms": 8.5,
+      "hits": 41214
+    },
+    {
+      "round": 1,
+      "index": 68,
+      "query": "microso",
+      "ms": 8.7,
+      "hits": 41211
+    },
+    {
+      "round": 1,
+      "index": 69,
+      "query": "microsof",
+      "ms": 8.1,
+      "hits": 41204
+    },
+    {
+      "round": 1,
+      "index": 70,
+      "query": "microsoft",
+      "ms": 9.9,
+      "hits": 41194
+    },
+    {
+      "round": 1,
+      "index": 71,
+      "query": "*.dll",
+      "ms": 11.6,
+      "hits": 24259
+    },
+    {
+      "round": 1,
+      "index": 72,
+      "query": "*.exe",
+      "ms": 11.2,
+      "hits": 3693
+    },
+    {
+      "round": 1,
+      "index": 73,
+      "query": "*.mui",
+      "ms": 10.2,
+      "hits": 16612
+    },
+    {
+      "round": 1,
+      "index": 74,
+      "query": "ext:dll",
+      "ms": 12.2,
+      "hits": 24259
+    },
+    {
+      "round": 1,
+      "index": 75,
+      "query": "ext:exe;sys",
+      "ms": 10.7,
+      "hits": 5985
+    },
+    {
+      "round": 1,
+      "index": 76,
+      "query": "ext:png;xml",
+      "ms": 10.4,
+      "hits": 4670
+    },
+    {
+      "round": 1,
+      "index": 77,
+      "query": "file: win",
+      "ms": 10.5,
+      "hits": 41847
+    },
+    {
+      "round": 1,
+      "index": 78,
+      "query": "windows !server",
+      "ms": 8.7,
+      "hits": 39340
+    },
+    {
+      "round": 1,
+      "index": 79,
+      "query": "system .dll",
+      "ms": 14.6,
+      "hits": 1407
+    },
+    {
+      "round": 1,
+      "index": 80,
+      "query": "microsoft windows",
+      "ms": 16.2,
+      "hits": 34926
+    },
+    {
+      "round": 2,
+      "index": 0,
+      "query": "a",
+      "ms": 9.7,
+      "hits": 97900
+    },
+    {
+      "round": 2,
+      "index": 1,
+      "query": "e",
+      "ms": 11,
+      "hits": 108583
+    },
+    {
+      "round": 2,
+      "index": 2,
+      "query": "s",
+      "ms": 8.7,
+      "hits": 105313
+    },
+    {
+      "round": 2,
+      "index": 3,
+      "query": "c",
+      "ms": 9.6,
+      "hits": 99519
+    },
+    {
+      "round": 2,
+      "index": 4,
+      "query": "1",
+      "ms": 7.7,
+      "hits": 70817
+    },
+    {
+      "round": 2,
+      "index": 5,
+      "query": "8",
+      "ms": 10.1,
+      "hits": 60341
+    },
+    {
+      "round": 2,
+      "index": 6,
+      "query": "32",
+      "ms": 7.4,
+      "hits": 8619
+    },
+    {
+      "round": 2,
+      "index": 7,
+      "query": "64",
+      "ms": 7.3,
+      "hits": 49261
+    },
+    {
+      "round": 2,
+      "index": 8,
+      "query": "en",
+      "ms": 10.7,
+      "hits": 27156
+    },
+    {
+      "round": 2,
+      "index": 9,
+      "query": "nt",
+      "ms": 12.6,
+      "hits": 22726
+    },
+    {
+      "round": 2,
+      "index": 10,
+      "query": "ui",
+      "ms": 11,
+      "hits": 20815
+    },
+    {
+      "round": 2,
+      "index": 11,
+      "query": "ms",
+      "ms": 15.2,
+      "hits": 13809
+    },
+    {
+      "round": 2,
+      "index": 12,
+      "query": "er",
+      "ms": 10.1,
+      "hits": 28659
+    },
+    {
+      "round": 2,
+      "index": 13,
+      "query": "se",
+      "ms": 11.1,
+      "hits": 15213
+    },
+    {
+      "round": 2,
+      "index": 14,
+      "query": "co",
+      "ms": 12.1,
+      "hits": 21037
+    },
+    {
+      "round": 2,
+      "index": 15,
+      "query": "on",
+      "ms": 10.6,
+      "hits": 42648
+    },
+    {
+      "round": 2,
+      "index": 16,
+      "query": ".dll",
+      "ms": 10.7,
+      "hits": 37121
+    },
+    {
+      "round": 2,
+      "index": 17,
+      "query": ".exe",
+      "ms": 16.9,
+      "hits": 7062
+    },
+    {
+      "round": 2,
+      "index": 18,
+      "query": ".mui",
+      "ms": 12.9,
+      "hits": 16915
+    },
+    {
+      "round": 2,
+      "index": 19,
+      "query": ".sys",
+      "ms": 15,
+      "hits": 3296
+    },
+    {
+      "round": 2,
+      "index": 20,
+      "query": ".inf",
+      "ms": 16.6,
+      "hits": 6660
+    },
+    {
+      "round": 2,
+      "index": 21,
+      "query": ".cat",
+      "ms": 16.3,
+      "hits": 10998
+    },
+    {
+      "round": 2,
+      "index": 22,
+      "query": ".xml",
+      "ms": 15,
+      "hits": 1292
+    },
+    {
+      "round": 2,
+      "index": 23,
+      "query": ".man",
+      "ms": 19.9,
+      "hits": 42544
+    },
+    {
+      "round": 2,
+      "index": 24,
+      "query": ".ttf",
+      "ms": 15.2,
+      "hits": 372
+    },
+    {
+      "round": 2,
+      "index": 25,
+      "query": ".png",
+      "ms": 12,
+      "hits": 3489
+    },
+    {
+      "round": 2,
+      "index": 26,
+      "query": ".dat",
+      "ms": 11.8,
+      "hits": 685
+    },
+    {
+      "round": 2,
+      "index": 27,
+      "query": ".manifest",
+      "ms": 16.5,
+      "hits": 41528
+    },
+    {
+      "round": 2,
+      "index": 28,
+      "query": "windows",
+      "ms": 9.1,
+      "hits": 39787
+    },
+    {
+      "round": 2,
+      "index": 29,
+      "query": "microsoft",
+      "ms": 8.9,
+      "hits": 41194
+    },
+    {
+      "round": 2,
+      "index": 30,
+      "query": "network",
+      "ms": 8,
+      "hits": 1154
+    },
+    {
+      "round": 2,
+      "index": 31,
+      "query": "system",
+      "ms": 11.2,
+      "hits": 6074
+    },
+    {
+      "round": 2,
+      "index": 32,
+      "query": "service",
+      "ms": 11.6,
+      "hits": 2899
+    },
+    {
+      "round": 2,
+      "index": 33,
+      "query": "update",
+      "ms": 9.8,
+      "hits": 599
+    },
+    {
+      "round": 2,
+      "index": 34,
+      "query": "driver",
+      "ms": 11.2,
+      "hits": 609
+    },
+    {
+      "round": 2,
+      "index": 35,
+      "query": "client",
+      "ms": 11.1,
+      "hits": 3341
+    },
+    {
+      "round": 2,
+      "index": 36,
+      "query": "configuration",
+      "ms": 7.8,
+      "hits": 555
+    },
+    {
+      "round": 2,
+      "index": 37,
+      "query": "event",
+      "ms": 7.5,
+      "hits": 1127
+    },
+    {
+      "round": 2,
+      "index": 38,
+      "query": "management",
+      "ms": 12.4,
+      "hits": 1163
+    },
+    {
+      "round": 2,
+      "index": 39,
+      "query": "server",
+      "ms": 7.5,
+      "hits": 922
+    },
+    {
+      "round": 2,
+      "index": 40,
+      "query": "kernel",
+      "ms": 9.3,
+      "hits": 490
+    },
+    {
+      "round": 2,
+      "index": 41,
+      "query": "terminal",
+      "ms": 14.4,
+      "hits": 125
+    },
+    {
+      "round": 2,
+      "index": 42,
+      "query": "settings",
+      "ms": 11.8,
+      "hits": 1190
+    },
+    {
+      "round": 2,
+      "index": 43,
+      "query": "package",
+      "ms": 9.2,
+      "hits": 5295
+    },
+    {
+      "round": 2,
+      "index": 44,
+      "query": "resources",
+      "ms": 8.8,
+      "hits": 16119
+    },
+    {
+      "round": 2,
+      "index": 45,
+      "query": "print",
+      "ms": 8,
+      "hits": 1075
+    },
+    {
+      "round": 2,
+      "index": 46,
+      "query": "display",
+      "ms": 10,
+      "hits": 330
+    },
+    {
+      "round": 2,
+      "index": 47,
+      "query": "runtime",
+      "ms": 10.8,
+      "hits": 606
+    },
+    {
+      "round": 2,
+      "index": 48,
+      "query": "framework",
+      "ms": 9.8,
+      "hits": 528
+    },
+    {
+      "round": 2,
+      "index": 49,
+      "query": "shell",
+      "ms": 7.8,
+      "hits": 2119
+    },
+    {
+      "round": 2,
+      "index": 50,
+      "query": "image",
+      "ms": 7.2,
+      "hits": 258
+    },
+    {
+      "round": 2,
+      "index": 51,
+      "query": "control",
+      "ms": 9.3,
+      "hits": 1370
+    },
+    {
+      "round": 2,
+      "index": 52,
+      "query": "user32",
+      "ms": 8.6,
+      "hits": 31
+    },
+    {
+      "round": 2,
+      "index": 53,
+      "query": "kernel32",
+      "ms": 16.2,
+      "hits": 43
+    },
+    {
+      "round": 2,
+      "index": 54,
+      "query": "notepad",
+      "ms": 10.6,
+      "hits": 35
+    },
+    {
+      "round": 2,
+      "index": 55,
+      "query": "explorer",
+      "ms": 7.9,
+      "hits": 232
+    },
+    {
+      "round": 2,
+      "index": 56,
+      "query": "conhost",
+      "ms": 8.3,
+      "hits": 11
+    },
+    {
+      "round": 2,
+      "index": 57,
+      "query": "calc.exe",
+      "ms": 7.3,
+      "hits": 7
+    },
+    {
+      "round": 2,
+      "index": 58,
+      "query": "winhttp",
+      "ms": 3.9,
+      "hits": 41
+    },
+    {
+      "round": 2,
+      "index": 59,
+      "query": "example-zero-3b1f",
+      "ms": 8.8,
+      "hits": 0
+    },
+    {
+      "round": 2,
+      "index": 60,
+      "query": "wi",
+      "ms": 4.9,
+      "hits": 43058
+    },
+    {
+      "round": 2,
+      "index": 61,
+      "query": "win",
+      "ms": 12.9,
+      "hits": 41847
+    },
+    {
+      "round": 2,
+      "index": 62,
+      "query": "wind",
+      "ms": 11.2,
+      "hits": 39849
+    },
+    {
+      "round": 2,
+      "index": 63,
+      "query": "windo",
+      "ms": 7.4,
+      "hits": 39822
+    },
+    {
+      "round": 2,
+      "index": 64,
+      "query": "window",
+      "ms": 8.8,
+      "hits": 39822
+    },
+    {
+      "round": 2,
+      "index": 65,
+      "query": "windows",
+      "ms": 8,
+      "hits": 39787
+    },
+    {
+      "round": 2,
+      "index": 66,
+      "query": "micro",
+      "ms": 12.5,
+      "hits": 41229
+    },
+    {
+      "round": 2,
+      "index": 67,
+      "query": "micros",
+      "ms": 6.9,
+      "hits": 41214
+    },
+    {
+      "round": 2,
+      "index": 68,
+      "query": "microso",
+      "ms": 7.4,
+      "hits": 41211
+    },
+    {
+      "round": 2,
+      "index": 69,
+      "query": "microsof",
+      "ms": 7.3,
+      "hits": 41204
+    },
+    {
+      "round": 2,
+      "index": 70,
+      "query": "microsoft",
+      "ms": 8,
+      "hits": 41194
+    },
+    {
+      "round": 2,
+      "index": 71,
+      "query": "*.dll",
+      "ms": 11.8,
+      "hits": 24259
+    },
+    {
+      "round": 2,
+      "index": 72,
+      "query": "*.exe",
+      "ms": 8.5,
+      "hits": 3693
+    },
+    {
+      "round": 2,
+      "index": 73,
+      "query": "*.mui",
+      "ms": 8.6,
+      "hits": 16612
+    },
+    {
+      "round": 2,
+      "index": 74,
+      "query": "ext:dll",
+      "ms": 13.2,
+      "hits": 24259
+    },
+    {
+      "round": 2,
+      "index": 75,
+      "query": "ext:exe;sys",
+      "ms": 9.4,
+      "hits": 5985
+    },
+    {
+      "round": 2,
+      "index": 76,
+      "query": "ext:png;xml",
+      "ms": 9.6,
+      "hits": 4670
+    },
+    {
+      "round": 2,
+      "index": 77,
+      "query": "file: win",
+      "ms": 9.7,
+      "hits": 41847
+    },
+    {
+      "round": 2,
+      "index": 78,
+      "query": "windows !server",
+      "ms": 11.3,
+      "hits": 39340
+    },
+    {
+      "round": 2,
+      "index": 79,
+      "query": "system .dll",
+      "ms": 11.4,
+      "hits": 1407
+    },
+    {
+      "round": 2,
+      "index": 80,
+      "query": "microsoft windows",
+      "ms": 14.4,
+      "hits": 34926
+    },
+    {
+      "round": 3,
+      "index": 0,
+      "query": "a",
+      "ms": 10.1,
+      "hits": 97900
+    },
+    {
+      "round": 3,
+      "index": 1,
+      "query": "e",
+      "ms": 9.4,
+      "hits": 108583
+    },
+    {
+      "round": 3,
+      "index": 2,
+      "query": "s",
+      "ms": 9.6,
+      "hits": 105313
+    },
+    {
+      "round": 3,
+      "index": 3,
+      "query": "c",
+      "ms": 12.3,
+      "hits": 99519
+    },
+    {
+      "round": 3,
+      "index": 4,
+      "query": "1",
+      "ms": 11.3,
+      "hits": 70817
+    },
+    {
+      "round": 3,
+      "index": 5,
+      "query": "8",
+      "ms": 9.1,
+      "hits": 60341
+    },
+    {
+      "round": 3,
+      "index": 6,
+      "query": "32",
+      "ms": 8,
+      "hits": 8619
+    },
+    {
+      "round": 3,
+      "index": 7,
+      "query": "64",
+      "ms": 9.1,
+      "hits": 49261
+    },
+    {
+      "round": 3,
+      "index": 8,
+      "query": "en",
+      "ms": 9.8,
+      "hits": 27156
+    },
+    {
+      "round": 3,
+      "index": 9,
+      "query": "nt",
+      "ms": 6.5,
+      "hits": 22726
+    },
+    {
+      "round": 3,
+      "index": 10,
+      "query": "ui",
+      "ms": 8.4,
+      "hits": 20815
+    },
+    {
+      "round": 3,
+      "index": 11,
+      "query": "ms",
+      "ms": 10.9,
+      "hits": 13809
+    },
+    {
+      "round": 3,
+      "index": 12,
+      "query": "er",
+      "ms": 10.3,
+      "hits": 28659
+    },
+    {
+      "round": 3,
+      "index": 13,
+      "query": "se",
+      "ms": 10.2,
+      "hits": 15213
+    },
+    {
+      "round": 3,
+      "index": 14,
+      "query": "co",
+      "ms": 11.7,
+      "hits": 21037
+    },
+    {
+      "round": 3,
+      "index": 15,
+      "query": "on",
+      "ms": 8.7,
+      "hits": 42648
+    },
+    {
+      "round": 3,
+      "index": 16,
+      "query": ".dll",
+      "ms": 12,
+      "hits": 37121
+    },
+    {
+      "round": 3,
+      "index": 17,
+      "query": ".exe",
+      "ms": 9.1,
+      "hits": 7062
+    },
+    {
+      "round": 3,
+      "index": 18,
+      "query": ".mui",
+      "ms": 6.3,
+      "hits": 16915
+    },
+    {
+      "round": 3,
+      "index": 19,
+      "query": ".sys",
+      "ms": 7.2,
+      "hits": 3296
+    },
+    {
+      "round": 3,
+      "index": 20,
+      "query": ".inf",
+      "ms": 10.8,
+      "hits": 6660
+    },
+    {
+      "round": 3,
+      "index": 21,
+      "query": ".cat",
+      "ms": 10,
+      "hits": 10998
+    },
+    {
+      "round": 3,
+      "index": 22,
+      "query": ".xml",
+      "ms": 13.5,
+      "hits": 1292
+    },
+    {
+      "round": 3,
+      "index": 23,
+      "query": ".man",
+      "ms": 11.8,
+      "hits": 42544
+    },
+    {
+      "round": 3,
+      "index": 24,
+      "query": ".ttf",
+      "ms": 9.7,
+      "hits": 372
+    },
+    {
+      "round": 3,
+      "index": 25,
+      "query": ".png",
+      "ms": 19.1,
+      "hits": 3489
+    },
+    {
+      "round": 3,
+      "index": 26,
+      "query": ".dat",
+      "ms": 14,
+      "hits": 685
+    },
+    {
+      "round": 3,
+      "index": 27,
+      "query": ".manifest",
+      "ms": 12.7,
+      "hits": 41528
+    },
+    {
+      "round": 3,
+      "index": 28,
+      "query": "windows",
+      "ms": 10.8,
+      "hits": 39787
+    },
+    {
+      "round": 3,
+      "index": 29,
+      "query": "microsoft",
+      "ms": 9.9,
+      "hits": 41194
+    },
+    {
+      "round": 3,
+      "index": 30,
+      "query": "network",
+      "ms": 15.7,
+      "hits": 1154
+    },
+    {
+      "round": 3,
+      "index": 31,
+      "query": "system",
+      "ms": 13.6,
+      "hits": 6074
+    },
+    {
+      "round": 3,
+      "index": 32,
+      "query": "service",
+      "ms": 13.8,
+      "hits": 2899
+    },
+    {
+      "round": 3,
+      "index": 33,
+      "query": "update",
+      "ms": 14.8,
+      "hits": 599
+    },
+    {
+      "round": 3,
+      "index": 34,
+      "query": "driver",
+      "ms": 18.3,
+      "hits": 609
+    },
+    {
+      "round": 3,
+      "index": 35,
+      "query": "client",
+      "ms": 12.6,
+      "hits": 3341
+    },
+    {
+      "round": 3,
+      "index": 36,
+      "query": "configuration",
+      "ms": 13.9,
+      "hits": 555
+    },
+    {
+      "round": 3,
+      "index": 37,
+      "query": "event",
+      "ms": 17.8,
+      "hits": 1127
+    },
+    {
+      "round": 3,
+      "index": 38,
+      "query": "management",
+      "ms": 12.2,
+      "hits": 1163
+    },
+    {
+      "round": 3,
+      "index": 39,
+      "query": "server",
+      "ms": 13.5,
+      "hits": 922
+    },
+    {
+      "round": 3,
+      "index": 40,
+      "query": "kernel",
+      "ms": 14.9,
+      "hits": 490
+    },
+    {
+      "round": 3,
+      "index": 41,
+      "query": "terminal",
+      "ms": 11.8,
+      "hits": 125
+    },
+    {
+      "round": 3,
+      "index": 42,
+      "query": "settings",
+      "ms": 19.1,
+      "hits": 1190
+    },
+    {
+      "round": 3,
+      "index": 43,
+      "query": "package",
+      "ms": 15.5,
+      "hits": 5295
+    },
+    {
+      "round": 3,
+      "index": 44,
+      "query": "resources",
+      "ms": 15.2,
+      "hits": 16119
+    },
+    {
+      "round": 3,
+      "index": 45,
+      "query": "print",
+      "ms": 16.3,
+      "hits": 1075
+    },
+    {
+      "round": 3,
+      "index": 46,
+      "query": "display",
+      "ms": 14.6,
+      "hits": 330
+    },
+    {
+      "round": 3,
+      "index": 47,
+      "query": "runtime",
+      "ms": 11.4,
+      "hits": 606
+    },
+    {
+      "round": 3,
+      "index": 48,
+      "query": "framework",
+      "ms": 14.5,
+      "hits": 528
+    },
+    {
+      "round": 3,
+      "index": 49,
+      "query": "shell",
+      "ms": 12.6,
+      "hits": 2119
+    },
+    {
+      "round": 3,
+      "index": 50,
+      "query": "image",
+      "ms": 21.1,
+      "hits": 258
+    },
+    {
+      "round": 3,
+      "index": 51,
+      "query": "control",
+      "ms": 19.6,
+      "hits": 1370
+    },
+    {
+      "round": 3,
+      "index": 52,
+      "query": "user32",
+      "ms": 14.4,
+      "hits": 31
+    },
+    {
+      "round": 3,
+      "index": 53,
+      "query": "kernel32",
+      "ms": 11.1,
+      "hits": 43
+    },
+    {
+      "round": 3,
+      "index": 54,
+      "query": "notepad",
+      "ms": 13.1,
+      "hits": 35
+    },
+    {
+      "round": 3,
+      "index": 55,
+      "query": "explorer",
+      "ms": 12.4,
+      "hits": 232
+    },
+    {
+      "round": 3,
+      "index": 56,
+      "query": "conhost",
+      "ms": 11.6,
+      "hits": 11
+    },
+    {
+      "round": 3,
+      "index": 57,
+      "query": "calc.exe",
+      "ms": 8.5,
+      "hits": 7
+    },
+    {
+      "round": 3,
+      "index": 58,
+      "query": "winhttp",
+      "ms": 9,
+      "hits": 41
+    },
+    {
+      "round": 3,
+      "index": 59,
+      "query": "example-zero-3b1f",
+      "ms": 22.4,
+      "hits": 0
+    },
+    {
+      "round": 3,
+      "index": 60,
+      "query": "wi",
+      "ms": 5,
+      "hits": 43058
+    },
+    {
+      "round": 3,
+      "index": 61,
+      "query": "win",
+      "ms": 15.3,
+      "hits": 41847
+    },
+    {
+      "round": 3,
+      "index": 62,
+      "query": "wind",
+      "ms": 15.2,
+      "hits": 39849
+    },
+    {
+      "round": 3,
+      "index": 63,
+      "query": "windo",
+      "ms": 10.7,
+      "hits": 39822
+    },
+    {
+      "round": 3,
+      "index": 64,
+      "query": "window",
+      "ms": 9.4,
+      "hits": 39822
+    },
+    {
+      "round": 3,
+      "index": 65,
+      "query": "windows",
+      "ms": 8.8,
+      "hits": 39787
+    },
+    {
+      "round": 3,
+      "index": 66,
+      "query": "micro",
+      "ms": 14.4,
+      "hits": 41229
+    },
+    {
+      "round": 3,
+      "index": 67,
+      "query": "micros",
+      "ms": 11.2,
+      "hits": 41214
+    },
+    {
+      "round": 3,
+      "index": 68,
+      "query": "microso",
+      "ms": 7.7,
+      "hits": 41211
+    },
+    {
+      "round": 3,
+      "index": 69,
+      "query": "microsof",
+      "ms": 14.6,
+      "hits": 41204
+    },
+    {
+      "round": 3,
+      "index": 70,
+      "query": "microsoft",
+      "ms": 9.3,
+      "hits": 41194
+    },
+    {
+      "round": 3,
+      "index": 71,
+      "query": "*.dll",
+      "ms": 10.6,
+      "hits": 24259
+    },
+    {
+      "round": 3,
+      "index": 72,
+      "query": "*.exe",
+      "ms": 11,
+      "hits": 3693
+    },
+    {
+      "round": 3,
+      "index": 73,
+      "query": "*.mui",
+      "ms": 8.7,
+      "hits": 16612
+    },
+    {
+      "round": 3,
+      "index": 74,
+      "query": "ext:dll",
+      "ms": 13.9,
+      "hits": 24259
+    },
+    {
+      "round": 3,
+      "index": 75,
+      "query": "ext:exe;sys",
+      "ms": 10.8,
+      "hits": 5985
+    },
+    {
+      "round": 3,
+      "index": 76,
+      "query": "ext:png;xml",
+      "ms": 12.6,
+      "hits": 4670
+    },
+    {
+      "round": 3,
+      "index": 77,
+      "query": "file: win",
+      "ms": 13.1,
+      "hits": 41847
+    },
+    {
+      "round": 3,
+      "index": 78,
+      "query": "windows !server",
+      "ms": 14.2,
+      "hits": 39340
+    },
+    {
+      "round": 3,
+      "index": 79,
+      "query": "system .dll",
+      "ms": 9.9,
+      "hits": 1407
+    },
+    {
+      "round": 3,
+      "index": 80,
+      "query": "microsoft windows",
+      "ms": 9.6,
+      "hits": 34926
+    }
+  ]
+}

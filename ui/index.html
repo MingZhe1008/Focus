@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Focus</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<template id="brand"><!--APP_ICON--></template>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="icons"></defs></svg>
+<div id="shell">
+<aside>
+ <div class="brandBar drag">
+   <button id="sysmenu" title="Focus" aria-label="Focus 窗口菜单"></button><strong>Focus</strong>
+   <button id="collapse" data-icon="panel" aria-label="收起侧栏" title="收起侧栏"></button>
+ </div>
+ <nav id="nav"></nav>
+ <div class="asideFoot"><button id="options" aria-label="偏好设置" title="偏好设置 (Ctrl+,)"><i data-icon="gear"></i><span>偏好设置</span></button><button id="refresh" data-icon="refresh" title="重建索引 (F5)"></button></div>
+</aside>
+<main>
+ <header class="drag">
+  <div class="history"><button id="prev" data-icon="back" title="后退 (Alt+←)"></button><button id="next" data-icon="next" title="前进 (Alt+→)"></button></div>
+  <h1>全部项目</h1>
+  <div class="spacer"></div>
+  <div id="views"><button data-icon="list" title="列表视图 (Ctrl+1)" id="list"></button><button data-icon="grid" title="图标视图 (Ctrl+2)" id="grid"></button></div>
+  <button id="detail" data-icon="pane" title="详情窗格 (空格)"></button>
+  <button id="help" data-icon="help" title="搜索语法 (F1)"></button>
+ <button id="more" data-icon="more" title="更多操作" aria-label="更多操作"></button>
+  <div id="caption" role="group" aria-label="窗口控制">
+   <button id="min" title="最小化" aria-label="最小化" data-cmd="min"><svg viewBox="0 0 12 12"><path d="M1 6.5h10"/></svg></button>
+   <button id="max" aria-label="最大化" data-cmd="max" aria-controls="snap" aria-expanded="false">
+    <svg viewBox="0 0 12 12" class="maximize"><rect x="1.5" y="1.5" width="9" height="9" rx="1.2"/></svg>
+    <svg viewBox="0 0 12 12" class="restore"><path d="M3.5 3.5v-1q0-1 1-1h5q1 0 1 1v5q0 1-1 1h-1"/><rect x="1.5" y="3.5" width="7" height="7" rx="1.1"/></svg>
+   </button>
+   <button id="exit" title="关闭 (Alt+F4)" aria-label="关闭" data-cmd="close"><svg viewBox="0 0 12 12"><path d="m1.25 1.25 9.5 9.5m0-9.5-9.5 9.5"/></svg></button>
+  </div></header>
+ <section id="tools">
+   <div id="searchbox"><i data-icon="search"></i><input type="text" placeholder="搜索文件或文件夹" autocomplete="off" spellcheck="false" maxlength="512" autofocus aria-label="搜索"><button id="clear" data-icon="clear" hidden title="清空"></button>
+   <kbd id="hint">Ctrl F</kbd></div>
+   <button id="filters" title="搜索选项"><i data-icon="filter"></i><span>筛选</span><i data-icon="down"></i></button>
+ </section>
+ <div id="active"></div>
+ <div id="split">
+ <section id="results">
+ <div id="cols" class="cols"></div>
+ <div id="scroll" tabindex="-1">
+  <div id="space"></div><div id="empty" hidden></div>
+ </div>
+ </section>
+ <section id="inspector" hidden></section>
+ </div>
+ <footer><div id="total"></div><span id="latency" hidden title="从提交搜索到更新首屏列表的耗时，含界面通信，不含显示器刷新"></span><div id="crumb"></div><button id="progress" title="查看索引状态"></button></footer>
+</main>
+</div>
+<div id="snap" hidden role="group" aria-label="贴靠布局"></div><div id="popover" hidden></div>
+<dialog id="modal"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

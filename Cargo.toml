@@ -1,0 +1,27 @@
+[package]
+name = "focus"
+version = "0.3.10"
+default-run = "focus"
+edition = "2021"
+description = "Local file search with a keyboard-first desktop interface"
+publish = false
+
+[dependencies]
+memchr = "2.7"
+regex = "1.11"
+serde = {version = "1", features = ["derive"]}
+serde_json = "1"
+pinyin = { version = "0.10", default-features = false, features = ["plain"] }
+webview2-com = "0.38.2"
+windows = {version = "0.61", features = [
+    "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Com",
+    "Win32_System_LibraryLoader", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common",
+    "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_Security",
+]}
+
+[profile.release]
+strip = true
+opt-level = 3
+codegen-units = 8
+

@@ -1,0 +1,910 @@
+{
+  "date": "2026-12-14",
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "os": "Windows 11 (10.0.26300) x64",
+  "focus": "0.2.0",
+  "everything": "1.4.1.1032",
+  "records": 148466,
+  "sha256": "9a7f078038c10f61c43a213259a4b1b6bfef4ff0cad31bfe5a4674bc6019361a",
+  "limit": 160,
+  "rounds": 20,
+  "warmup": 2,
+  "seed": 764901,
+  "sorted": true,
+  "attempts": 1620,
+  "index_ms": {
+    "focus": 1173.1445,
+    "everything": 1282.3394
+  },
+  "rss_mb": {
+    "focus": 73.654272,
+    "everything": 35.385344
+  },
+  "launch_order": [
+    "everything",
+    "focus"
+  ],
+  "index_bytes": 27632778,
+  "pass": 1620,
+  "groups": [
+    {
+      "group": "short",
+      "n": 320,
+      "focus_p50": 0.34065,
+      "focus_p95": 0.4629,
+      "everything_p50": 5.8964,
+      "everything_p95": 11.2513
+    },
+    {
+      "group": "type",
+      "n": 240,
+      "focus_p50": 0.304,
+      "focus_p95": 1.8586,
+      "everything_p50": 7.0242,
+      "everything_p95": 11.6937
+    },
+    {
+      "group": "word",
+      "n": 480,
+      "focus_p50": 0.6124,
+      "focus_p95": 1.8076,
+      "everything_p50": 6.46735,
+      "everything_p95": 12.5128
+    },
+    {
+      "group": "rare",
+      "n": 160,
+      "focus_p50": 0.21585,
+      "focus_p95": 0.4201,
+      "everything_p50": 6.634,
+      "everything_p95": 12.0182
+    },
+    {
+      "group": "typing",
+      "n": 220,
+      "focus_p50": 1.4052,
+      "focus_p95": 2.0628,
+      "everything_p50": 5.0339,
+      "everything_p95": 8.8071
+    },
+    {
+      "group": "filters",
+      "n": 200,
+      "focus_p50": 0.34140000000000004,
+      "focus_p95": 2.9441,
+      "everything_p50": 3.0491,
+      "everything_p95": 9.4134
+    },
+    {
+      "group": "all",
+      "n": 1620,
+      "focus_p50": 0.38705,
+      "focus_p95": 1.9149,
+      "everything_p50": 6.127000000000001,
+      "everything_p95": 11.4014
+    }
+  ],
+  "queries": [
+    {
+      "group": "short",
+      "query": "a",
+      "hits": 97900,
+      "n": 20,
+      "focus_p50": 0.35025,
+      "focus_p95": 0.4255,
+      "everything_p50": 3.42815,
+      "everything_p95": 6.3169
+    },
+    {
+      "group": "short",
+      "query": "e",
+      "hits": 108583,
+      "n": 20,
+      "focus_p50": 0.349,
+      "focus_p95": 0.5954,
+      "everything_p50": 4.3731,
+      "everything_p95": 11.8438
+    },
+    {
+      "group": "short",
+      "query": "s",
+      "hits": 105313,
+      "n": 20,
+      "focus_p50": 0.34685,
+      "focus_p95": 0.4629,
+      "everything_p50": 4.9375,
+      "everything_p95": 8.8633
+    },
+    {
+      "group": "short",
+      "query": "c",
+      "hits": 99519,
+      "n": 20,
+      "focus_p50": 0.35755000000000003,
+      "focus_p95": 0.4174,
+      "everything_p50": 3.86585,
+      "everything_p95": 7.3623
+    },
+    {
+      "group": "short",
+      "query": "1",
+      "hits": 70817,
+      "n": 20,
+      "focus_p50": 0.33215,
+      "focus_p95": 0.4015,
+      "everything_p50": 5.45745,
+      "everything_p95": 8.6689
+    },
+    {
+      "group": "short",
+      "query": "8",
+      "hits": 60341,
+      "n": 20,
+      "focus_p50": 0.34240000000000004,
+      "focus_p95": 0.4614,
+      "everything_p50": 5.1018,
+      "everything_p95": 6.7171
+    },
+    {
+      "group": "short",
+      "query": "32",
+      "hits": 8619,
+      "n": 20,
+      "focus_p50": 0.32099999999999995,
+      "focus_p95": 0.4855,
+      "everything_p50": 6.8506,
+      "everything_p95": 13.3363
+    },
+    {
+      "group": "short",
+      "query": "64",
+      "hits": 49261,
+      "n": 20,
+      "focus_p50": 0.3402,
+      "focus_p95": 0.4307,
+      "everything_p50": 4.54035,
+      "everything_p95": 6.9658
+    },
+    {
+      "group": "short",
+      "query": "en",
+      "hits": 27156,
+      "n": 20,
+      "focus_p50": 0.35450000000000004,
+      "focus_p95": 0.4781,
+      "everything_p50": 6.99165,
+      "everything_p95": 9.5378
+    },
+    {
+      "group": "short",
+      "query": "nt",
+      "hits": 22726,
+      "n": 20,
+      "focus_p50": 0.33775,
+      "focus_p95": 0.4262,
+      "everything_p50": 6.88195,
+      "everything_p95": 11.6754
+    },
+    {
+      "group": "short",
+      "query": "ui",
+      "hits": 20815,
+      "n": 20,
+      "focus_p50": 0.31065,
+      "focus_p95": 0.385,
+      "everything_p50": 6.3465,
+      "everything_p95": 10.3794
+    },
+    {
+      "group": "short",
+      "query": "ms",
+      "hits": 13809,
+      "n": 20,
+      "focus_p50": 0.33094999999999997,
+      "focus_p95": 0.3835,
+      "everything_p50": 7.276999999999999,
+      "everything_p95": 11.6822
+    },
+    {
+      "group": "short",
+      "query": "er",
+      "hits": 28659,
+      "n": 20,
+      "focus_p50": 0.3581,
+      "focus_p95": 0.4401,
+      "everything_p50": 7.0245999999999995,
+      "everything_p95": 10.3529
+    },
+    {
+      "group": "short",
+      "query": "se",
+      "hits": 15213,
+      "n": 20,
+      "focus_p50": 0.32585,
+      "focus_p95": 0.4718,
+      "everything_p50": 6.8311,
+      "everything_p95": 9.0925
+    },
+    {
+      "group": "short",
+      "query": "co",
+      "hits": 21037,
+      "n": 20,
+      "focus_p50": 0.3588,
+      "focus_p95": 0.5064,
+      "everything_p50": 7.01045,
+      "everything_p95": 10.4172
+    },
+    {
+      "group": "short",
+      "query": "on",
+      "hits": 42648,
+      "n": 20,
+      "focus_p50": 0.35305,
+      "focus_p95": 0.4309,
+      "everything_p50": 7.2248,
+      "everything_p95": 8.9379
+    },
+    {
+      "group": "type",
+      "query": ".dll",
+      "hits": 37121,
+      "n": 20,
+      "focus_p50": 0.28705,
+      "focus_p95": 0.3921,
+      "everything_p50": 7.80325,
+      "everything_p95": 12.9716
+    },
+    {
+      "group": "type",
+      "query": ".exe",
+      "hits": 7062,
+      "n": 20,
+      "focus_p50": 0.2924,
+      "focus_p95": 0.3389,
+      "everything_p50": 7.232950000000001,
+      "everything_p95": 8.5833
+    },
+    {
+      "group": "type",
+      "query": ".mui",
+      "hits": 16915,
+      "n": 20,
+      "focus_p50": 0.2835,
+      "focus_p95": 0.3344,
+      "everything_p50": 6.7692,
+      "everything_p95": 10.8728
+    },
+    {
+      "group": "type",
+      "query": ".sys",
+      "hits": 3296,
+      "n": 20,
+      "focus_p50": 0.27515,
+      "focus_p95": 0.3732,
+      "everything_p50": 7.412800000000001,
+      "everything_p95": 10.9375
+    },
+    {
+      "group": "type",
+      "query": ".inf",
+      "hits": 6660,
+      "n": 20,
+      "focus_p50": 0.3008,
+      "focus_p95": 0.4725,
+      "everything_p50": 6.94835,
+      "everything_p95": 10.5528
+    },
+    {
+      "group": "type",
+      "query": ".cat",
+      "hits": 10998,
+      "n": 20,
+      "focus_p50": 0.33175,
+      "focus_p95": 0.449,
+      "everything_p50": 6.96385,
+      "everything_p95": 15.4881
+    },
+    {
+      "group": "type",
+      "query": ".xml",
+      "hits": 1292,
+      "n": 20,
+      "focus_p50": 0.2969,
+      "focus_p95": 0.3536,
+      "everything_p50": 6.67645,
+      "everything_p95": 10.3699
+    },
+    {
+      "group": "type",
+      "query": ".man",
+      "hits": 42544,
+      "n": 20,
+      "focus_p50": 0.3547,
+      "focus_p95": 0.4125,
+      "everything_p50": 7.01665,
+      "everything_p95": 11.7217
+    },
+    {
+      "group": "type",
+      "query": ".ttf",
+      "hits": 372,
+      "n": 20,
+      "focus_p50": 0.279,
+      "focus_p95": 0.4589,
+      "everything_p50": 7.0825,
+      "everything_p95": 11.17
+    },
+    {
+      "group": "type",
+      "query": ".png",
+      "hits": 3489,
+      "n": 20,
+      "focus_p50": 0.30115000000000003,
+      "focus_p95": 0.3592,
+      "everything_p50": 6.99385,
+      "everything_p95": 10.954
+    },
+    {
+      "group": "type",
+      "query": ".dat",
+      "hits": 685,
+      "n": 20,
+      "focus_p50": 0.2793,
+      "focus_p95": 0.3629,
+      "everything_p50": 8.00165,
+      "everything_p95": 11.4466
+    },
+    {
+      "group": "type",
+      "query": ".manifest",
+      "hits": 41528,
+      "n": 20,
+      "focus_p50": 2.0735,
+      "focus_p95": 2.3975,
+      "everything_p50": 6.5766,
+      "everything_p95": 10.5834
+    },
+    {
+      "group": "word",
+      "query": "windows",
+      "hits": 39787,
+      "n": 20,
+      "focus_p50": 1.63785,
+      "focus_p95": 2.8162,
+      "everything_p50": 4.859,
+      "everything_p95": 8.2949
+    },
+    {
+      "group": "word",
+      "query": "microsoft",
+      "hits": 41194,
+      "n": 20,
+      "focus_p50": 1.63245,
+      "focus_p95": 2.507,
+      "everything_p50": 4.6093,
+      "everything_p95": 5.9757
+    },
+    {
+      "group": "word",
+      "query": "network",
+      "hits": 1154,
+      "n": 20,
+      "focus_p50": 0.56215,
+      "focus_p95": 0.7416,
+      "everything_p50": 6.98675,
+      "everything_p95": 12.1461
+    },
+    {
+      "group": "word",
+      "query": "system",
+      "hits": 6074,
+      "n": 20,
+      "focus_p50": 1.07315,
+      "focus_p95": 1.4764,
+      "everything_p50": 6.3346,
+      "everything_p95": 10.7211
+    },
+    {
+      "group": "word",
+      "query": "service",
+      "hits": 2899,
+      "n": 20,
+      "focus_p50": 0.97465,
+      "focus_p95": 1.1721,
+      "everything_p50": 6.20155,
+      "everything_p95": 10.3193
+    },
+    {
+      "group": "word",
+      "query": "update",
+      "hits": 599,
+      "n": 20,
+      "focus_p50": 0.45745,
+      "focus_p95": 0.667,
+      "everything_p50": 7.38085,
+      "everything_p95": 11.8716
+    },
+    {
+      "group": "word",
+      "query": "driver",
+      "hits": 609,
+      "n": 20,
+      "focus_p50": 0.46304999999999996,
+      "focus_p95": 0.5836,
+      "everything_p50": 6.6107499999999995,
+      "everything_p95": 12.5416
+    },
+    {
+      "group": "word",
+      "query": "client",
+      "hits": 3341,
+      "n": 20,
+      "focus_p50": 0.99905,
+      "focus_p95": 1.3912,
+      "everything_p50": 8.0623,
+      "everything_p95": 11.6619
+    },
+    {
+      "group": "word",
+      "query": "configuration",
+      "hits": 555,
+      "n": 20,
+      "focus_p50": 0.47765,
+      "focus_p95": 0.6347,
+      "everything_p50": 6.078049999999999,
+      "everything_p95": 9.3326
+    },
+    {
+      "group": "word",
+      "query": "event",
+      "hits": 1127,
+      "n": 20,
+      "focus_p50": 0.6401,
+      "focus_p95": 0.8903,
+      "everything_p50": 7.334899999999999,
+      "everything_p95": 11.2971
+    },
+    {
+      "group": "word",
+      "query": "management",
+      "hits": 1163,
+      "n": 20,
+      "focus_p50": 0.61665,
+      "focus_p95": 0.7893,
+      "everything_p50": 6.89545,
+      "everything_p95": 9.3975
+    },
+    {
+      "group": "word",
+      "query": "server",
+      "hits": 922,
+      "n": 20,
+      "focus_p50": 0.49360000000000004,
+      "focus_p95": 0.7579,
+      "everything_p50": 7.421799999999999,
+      "everything_p95": 10.9717
+    },
+    {
+      "group": "word",
+      "query": "kernel",
+      "hits": 490,
+      "n": 20,
+      "focus_p50": 0.4121,
+      "focus_p95": 0.7305,
+      "everything_p50": 6.6165,
+      "everything_p95": 12.5128
+    },
+    {
+      "group": "word",
+      "query": "terminal",
+      "hits": 125,
+      "n": 20,
+      "focus_p50": 0.34704999999999997,
+      "focus_p95": 0.84,
+      "everything_p50": 6.67605,
+      "everything_p95": 11.6627
+    },
+    {
+      "group": "word",
+      "query": "settings",
+      "hits": 1190,
+      "n": 20,
+      "focus_p50": 0.5867,
+      "focus_p95": 0.7791,
+      "everything_p50": 7.2498000000000005,
+      "everything_p95": 8.5118
+    },
+    {
+      "group": "word",
+      "query": "package",
+      "hits": 5295,
+      "n": 20,
+      "focus_p50": 1.22275,
+      "focus_p95": 1.6348,
+      "everything_p50": 7.3599,
+      "everything_p95": 14.1669
+    },
+    {
+      "group": "word",
+      "query": "resources",
+      "hits": 16119,
+      "n": 20,
+      "focus_p50": 1.84505,
+      "focus_p95": 2.541,
+      "everything_p50": 5.53195,
+      "everything_p95": 13.635
+    },
+    {
+      "group": "word",
+      "query": "print",
+      "hits": 1075,
+      "n": 20,
+      "focus_p50": 0.67835,
+      "focus_p95": 0.7955,
+      "everything_p50": 6.322699999999999,
+      "everything_p95": 12.9222
+    },
+    {
+      "group": "word",
+      "query": "display",
+      "hits": 330,
+      "n": 20,
+      "focus_p50": 0.46125,
+      "focus_p95": 0.692,
+      "everything_p50": 6.22055,
+      "everything_p95": 13.8475
+    },
+    {
+      "group": "word",
+      "query": "runtime",
+      "hits": 606,
+      "n": 20,
+      "focus_p50": 0.5622499999999999,
+      "focus_p95": 0.6755,
+      "everything_p50": 7.781599999999999,
+      "everything_p95": 10.6908
+    },
+    {
+      "group": "word",
+      "query": "framework",
+      "hits": 528,
+      "n": 20,
+      "focus_p50": 0.4344,
+      "focus_p95": 0.6323,
+      "everything_p50": 6.5975,
+      "everything_p95": 9.8525
+    },
+    {
+      "group": "word",
+      "query": "shell",
+      "hits": 2119,
+      "n": 20,
+      "focus_p50": 0.8442000000000001,
+      "focus_p95": 0.9868,
+      "everything_p50": 7.78725,
+      "everything_p95": 11.4674
+    },
+    {
+      "group": "word",
+      "query": "image",
+      "hits": 258,
+      "n": 20,
+      "focus_p50": 0.39705,
+      "focus_p95": 0.6374,
+      "everything_p50": 6.50135,
+      "everything_p95": 9.71
+    },
+    {
+      "group": "word",
+      "query": "control",
+      "hits": 1370,
+      "n": 20,
+      "focus_p50": 0.63855,
+      "focus_p95": 0.9024,
+      "everything_p50": 6.3515,
+      "everything_p95": 14.0912
+    },
+    {
+      "group": "rare",
+      "query": "user32",
+      "hits": 31,
+      "n": 20,
+      "focus_p50": 0.2081,
+      "focus_p95": 0.2819,
+      "everything_p50": 7.2684,
+      "everything_p95": 10.8844
+    },
+    {
+      "group": "rare",
+      "query": "kernel32",
+      "hits": 43,
+      "n": 20,
+      "focus_p50": 0.21565,
+      "focus_p95": 0.2638,
+      "everything_p50": 6.1815,
+      "everything_p95": 8.7365
+    },
+    {
+      "group": "rare",
+      "query": "notepad",
+      "hits": 35,
+      "n": 20,
+      "focus_p50": 0.23185,
+      "focus_p95": 0.3344,
+      "everything_p50": 6.626049999999999,
+      "everything_p95": 10.3767
+    },
+    {
+      "group": "rare",
+      "query": "explorer",
+      "hits": 232,
+      "n": 20,
+      "focus_p50": 0.3866,
+      "focus_p95": 0.5495,
+      "everything_p50": 7.01135,
+      "everything_p95": 14.2855
+    },
+    {
+      "group": "rare",
+      "query": "conhost",
+      "hits": 11,
+      "n": 20,
+      "focus_p50": 0.1971,
+      "focus_p95": 0.2426,
+      "everything_p50": 6.674099999999999,
+      "everything_p95": 9.4421
+    },
+    {
+      "group": "rare",
+      "query": "calc.exe",
+      "hits": 7,
+      "n": 20,
+      "focus_p50": 0.19065,
+      "focus_p95": 0.3587,
+      "everything_p50": 6.8308,
+      "everything_p95": 9.4134
+    },
+    {
+      "group": "rare",
+      "query": "winhttp",
+      "hits": 41,
+      "n": 20,
+      "focus_p50": 0.23865,
+      "focus_p95": 0.3075,
+      "everything_p50": 6.8855,
+      "everything_p95": 12.1784
+    },
+    {
+      "group": "rare",
+      "query": "example-zero-3b1f",
+      "hits": 0,
+      "n": 20,
+      "focus_p50": 0.1472,
+      "focus_p95": 0.2395,
+      "everything_p50": 6.1560500000000005,
+      "everything_p95": 9.1442
+    },
+    {
+      "group": "typing",
+      "query": "wi",
+      "hits": 43058,
+      "n": 20,
+      "focus_p50": 0.33995,
+      "focus_p95": 0.5344,
+      "everything_p50": 5.36125,
+      "everything_p95": 7.0138
+    },
+    {
+      "group": "typing",
+      "query": "win",
+      "hits": 41847,
+      "n": 20,
+      "focus_p50": 0.3471,
+      "focus_p95": 0.6009,
+      "everything_p50": 5.4483999999999995,
+      "everything_p95": 7.1022
+    },
+    {
+      "group": "typing",
+      "query": "wind",
+      "hits": 39849,
+      "n": 20,
+      "focus_p50": 1.471,
+      "focus_p95": 2.6914,
+      "everything_p50": 5.5834,
+      "everything_p95": 7.9269
+    },
+    {
+      "group": "typing",
+      "query": "windo",
+      "hits": 39822,
+      "n": 20,
+      "focus_p50": 1.7341,
+      "focus_p95": 2.442,
+      "everything_p50": 6.29145,
+      "everything_p95": 9.0086
+    },
+    {
+      "group": "typing",
+      "query": "window",
+      "hits": 39822,
+      "n": 20,
+      "focus_p50": 1.52085,
+      "focus_p95": 1.7819,
+      "everything_p50": 5.0037,
+      "everything_p95": 8.6523
+    },
+    {
+      "group": "typing",
+      "query": "windows",
+      "hits": 39787,
+      "n": 20,
+      "focus_p50": 1.47895,
+      "focus_p95": 1.9149,
+      "everything_p50": 4.31085,
+      "everything_p95": 9.6076
+    },
+    {
+      "group": "typing",
+      "query": "micro",
+      "hits": 41229,
+      "n": 20,
+      "focus_p50": 1.53465,
+      "focus_p95": 1.7868,
+      "everything_p50": 4.37285,
+      "everything_p95": 6.2532
+    },
+    {
+      "group": "typing",
+      "query": "micros",
+      "hits": 41214,
+      "n": 20,
+      "focus_p50": 1.4668999999999999,
+      "focus_p95": 2.0757,
+      "everything_p50": 4.57835,
+      "everything_p95": 7.2644
+    },
+    {
+      "group": "typing",
+      "query": "microso",
+      "hits": 41211,
+      "n": 20,
+      "focus_p50": 0.36055000000000004,
+      "focus_p95": 0.5409,
+      "everything_p50": 5.140499999999999,
+      "everything_p95": 7.7402
+    },
+    {
+      "group": "typing",
+      "query": "microsof",
+      "hits": 41204,
+      "n": 20,
+      "focus_p50": 1.48265,
+      "focus_p95": 1.8684,
+      "everything_p50": 4.70515,
+      "everything_p95": 8.5125
+    },
+    {
+      "group": "typing",
+      "query": "microsoft",
+      "hits": 41194,
+      "n": 20,
+      "focus_p50": 1.50795,
+      "focus_p95": 1.8968,
+      "everything_p50": 4.392849999999999,
+      "everything_p95": 8.3828
+    },
+    {
+      "group": "filters",
+      "query": "*.dll",
+      "hits": 24259,
+      "n": 20,
+      "focus_p50": 0.26134999999999997,
+      "focus_p95": 0.3421,
+      "everything_p50": 1.9575,
+      "everything_p95": 2.6408
+    },
+    {
+      "group": "filters",
+      "query": "*.exe",
+      "hits": 3693,
+      "n": 20,
+      "focus_p50": 0.2628,
+      "focus_p95": 0.4715,
+      "everything_p50": 2.086,
+      "everything_p95": 3.3129
+    },
+    {
+      "group": "filters",
+      "query": "*.mui",
+      "hits": 16612,
+      "n": 20,
+      "focus_p50": 0.27125,
+      "focus_p95": 0.3398,
+      "everything_p50": 1.88845,
+      "everything_p95": 4.4796
+    },
+    {
+      "group": "filters",
+      "query": "ext:dll",
+      "hits": 24259,
+      "n": 20,
+      "focus_p50": 0.2894,
+      "focus_p95": 0.36,
+      "everything_p50": 1.8046,
+      "everything_p95": 4.9006
+    },
+    {
+      "group": "filters",
+      "query": "ext:exe;sys",
+      "hits": 5985,
+      "n": 20,
+      "focus_p50": 0.29059999999999997,
+      "focus_p95": 0.5235,
+      "everything_p50": 2.1759,
+      "everything_p95": 4.1745
+    },
+    {
+      "group": "filters",
+      "query": "ext:png;xml",
+      "hits": 4670,
+      "n": 20,
+      "focus_p50": 0.31305,
+      "focus_p95": 0.4209,
+      "everything_p50": 2.4593,
+      "everything_p95": 5.1089
+    },
+    {
+      "group": "filters",
+      "query": "file: win",
+      "hits": 41847,
+      "n": 20,
+      "focus_p50": 0.6112500000000001,
+      "focus_p95": 1.0335,
+      "everything_p50": 5.3950499999999995,
+      "everything_p95": 8.7209
+    },
+    {
+      "group": "filters",
+      "query": "windows !server",
+      "hits": 39340,
+      "n": 20,
+      "focus_p50": 2.03245,
+      "focus_p95": 2.7662,
+      "everything_p50": 7.85435,
+      "everything_p95": 14.3266
+    },
+    {
+      "group": "filters",
+      "query": "system .dll",
+      "hits": 1407,
+      "n": 20,
+      "focus_p50": 1.3907,
+      "focus_p95": 1.9884,
+      "everything_p50": 6.662800000000001,
+      "everything_p95": 13.7638
+    },
+    {
+      "group": "filters",
+      "query": "microsoft windows",
+      "hits": 34926,
+      "n": 20,
+      "focus_p50": 2.8984,
+      "focus_p95": 4.2075,
+      "everything_p50": 5.38095,
+      "everything_p95": 9.3674
+    }
+  ],
+  "notes": [
+    "来源为本机 Windows 的 System32 和 WinSxS，保留可打印 ASCII 文件名和重复频率，跳过重解析点与不可读目录，不读取文件内容。目录、大小与时间均为模拟值。两端补全虚拟父级目录后按相同规则检索。",
+    "清单含 136,155 个文件名，另有 12,311 条自动补全的目录和盘符。每个文件的修改时间都不同。逐次核对命中总数，以及前 160 项的顺序、路径、大小和修改时间，未逐个比较其余页。",
+    "常驻进程逐条请求。Focus 使用标准管道和 JSON，调用桌面版同一个搜索线程。Everything 使用 QUERY2W 和 WM_COPYDATA，已确认索引大小、修改时间并开启修改日期快速排序。传输协议不同，结果不等同于纯计算时间。",
+    "两端均按修改时间降序查询，不区分大小写，不匹配路径，关闭拼音。发送请求前已完成请求编码，计时结束于收到完整原始回包，排除 Python 逐项解析、窗口绘制及键盘输入。",
+    "每轮用种子 764901 打乱请求，每个用例交替由两端先发。前缀组指不同长度的独立查询，并非连续打字的帧率。P50 为中位数，P95 采用最近秩。汇总按全部原始请求计算，不对各词的倍数求平均。",
+    "启动计时从启动进程到首次就绪信号。预先计算清单哈希使两端均能受益于系统文件缓存。工作集是测试末进程占用的物理内存快照，按 1 MB 等于 100 万字节计。Focus 命令行进程不含图形界面，Everything 使用独立后台实例。",
+    "结果覆盖按修改时间降序的文件名子串、通配符、扩展名和组合筛选。未测 NTFS 全盘冷扫描、变更高峰、正则、内容搜索、拼音、其他排序、GUI 或热键响应，不推断这些场景的性能。"
+  ],
+  "corpus_label": "条 Windows 组件清单记录",
+  "files": 136155
+}

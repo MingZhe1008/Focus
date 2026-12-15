@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <title>Focus</title>
+  <defs>
+    <linearGradient id="sky" x1=".12" y1="0" x2=".54" y2="1">
+      <stop stop-color="#44b4ff"/>
+      <stop offset=".50" stop-color="#1279ff"/>
+      <stop offset="1" stop-color="#1042ed"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".45"/>
+      <stop offset=".55" stop-color="#c1e9ff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#153bd2" stop-opacity=".34"/>
+    </linearGradient>
+    <linearGradient id="turn" gradientUnits="userSpaceOnUse" x1="38" y1="49" x2="53" y2="92">
+      <stop stop-color="#4584f3"/>
+      <stop offset=".46" stop-color="#c2ebff"/>
+      <stop offset=".87" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" stroke="url(#edge)" stroke-width="1.25" d="M64 3 C91.2 3 105.4 3 115.2 12.8 C125 22.6 125 36.8 125 64 C125 91.2 125 105.4 115.2 115.2 C105.4 125 91.2 125 64 125 C36.8 125 22.6 125 12.8 115.2 C3 105.4 3 91.2 3 64 C3 36.8 3 22.6 12.8 12.8 C22.6 3 36.8 3 64 3Z"/>
+  <g id="monogram" transform="translate(-1.9 -1.9) scale(1.03)" fill="#fff">
+    <path id="stem" fill="url(#turn)" d="M34 100.5V54L55 43V79C55 92.6 47.8 100.7 35.6 102Q34 102.1 34 100.5Z"/>
+    <path id="page" d="M34 80V55C34 38.5 43.5 29 60 29H100.5Q102.1 29 102 30.5C100.9 42.6 92.9 49.5 80 49.5H65C44.5 49.5 34 61 34 80Z"/>
+    <path id="leaf" d="M61 77C62 65.1 70 58 83 58H92Q93.6 58 93.5 59.5C92.4 71.4 84.5 78.5 71.5 78.5H62.5Q60.9 78.5 61 77Z"/>
+  </g>
+</svg>
