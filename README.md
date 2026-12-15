@@ -4,7 +4,21 @@
 
 Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、查询、排序和窗口控制。交互参考 [Everything 搜索](https://www.voidtools.com/support/everything/searching/)，界面采用 Windows 风格标题栏和双栏导航。运行时不调用 Everything 或其服务。
 
-[0.4.0 内存与搜索实测](docs/Memory-0.4.0.md) · [原始样本](bench/results/v0.4.0/)
+## Focus 与 Everything 搜索实测
+
+在同一份 **395 万项**合成文件清单上，Focus 的查询进程预热后少占 **323.47 MiB** 驻留内存。540 次正式查询中，**511 次在 1 毫秒内**收到了首屏结果。
+
+| 395 万项 · 预热后 | Focus 0.4.0 | Everything 1.4.1.1032 | Focus 降幅 |
+| --- | ---: | ---: | ---: |
+| 首屏回包中位耗时（P50） | **0.301 ms** | 164.920 ms | **99.82%** |
+| 首屏回包耗时（P95） | **1.018 ms** | 274.489 ms | **99.63%** |
+| 查询进程总工作集 | **45.44 MiB** | 368.91 MiB | **87.7%** |
+
+在 Windows 11 上分别测试 101 万项和 395 万项两份 EFU 清单，按修改时间倒序。**1,440 次核对全部通过**，命中总数和前 160 项的路径、大小、修改时间及顺序一致。计时包含各自的进程通信，不含界面绘制，不能直接推算桌面操作或本机 NTFS 搜索速度。
+
+在 395 万项清单上，Focus 桌面版含 WebView2 的进程组专用工作集为 **213.41 MiB**，输入到首屏更新的中位耗时为 **6.2 ms**。首次导入清单时 Focus 用了 26.20 秒，Everything 用了 11.29 秒。内存映射还会使用临时磁盘空间和系统文件缓存。
+
+[完整对比与验证报告](docs/Memory-0.4.0.md) · [原始样本](bench/results/v0.4.0/) · [离线复核脚本](bench/verify_memory.py)
 
 ![Focus 蓝白图标与小尺寸效果](docs/Focus-Icon-Sizes.png)
 
@@ -142,6 +156,8 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 
 ## 构建与验证
 
+0.4.0 发布前通过 27 项 Rust 测试，以及桌面搜索、通知区域、运行中升级、卸载等检查。在仓库根目录运行 `python bench/verify_memory.py` 即可用 Python 标准库复算已发布的计时和内存数据。[验证范围与复测步骤](docs/Memory-0.4.0.md#验证与复测)
+
 常规开发建议在 Windows x64 使用 [Rust MSVC 工具链](https://rust-lang.github.io/rustup/installation/windows.html)、Visual Studio C++ 构建工具与 Windows SDK。项目根目录保留了 Cargo.lock。安装依赖后在 PowerShell 中运行
 
 ```powershell
@@ -193,7 +209,7 @@ cargo test --locked --release --lib large_snapshot -- --ignored --nocapture
 
 两端使用不同的进程接口。Focus 通过管道调用桌面版的同一 Rust 查询线程，Everything 通过 QUERY2W 接口查询单独的实例并开启修改日期快速排序。对比不计两端窗口绘制，另列 Focus 的单端界面计时。百万文件组测试末进程工作集为 345.3 MB 和 117.0 MB，单次清单导入加启动分别为 6.08 秒和 4.51 秒。全盘首扫、真实磁盘变化高峰、正则、拼音及其他排序未经本轮速度对比。
 
-## 复测
+### 复测 0.2.0 存档
 
 [离线对比报告](docs/Benchmark.html) 可切换数据集、查看每个词的 P50 与 P95、按列排序、搜索和筛选。原始样本在 `bench/results`。`samples.csv` 中 `focus_ns` 和 `everything_ns` 是进程往返计时，单位为纳秒，`*_parsed_ns` 还包含 Python 解码和转换时间。`match` 等于 1 表示本次命中总数和前 160 项核对通过。
 
