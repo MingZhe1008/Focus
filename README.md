@@ -1,8 +1,10 @@
-# Focus 0.3.10
+# Focus 0.4.0
 
-[下载 Windows x64 安装包](https://github.com/MingZhe1008/Focus/releases/download/v0.3.10/Focus-0.3.10-Setup.exe) · [版本说明与 SHA-256 校验文件](https://github.com/MingZhe1008/Focus/releases/tag/v0.3.10)
+[下载 Windows x64 安装包](https://github.com/MingZhe1008/Focus/releases/download/v0.4.0/Focus-0.4.0-Setup.exe) · [版本说明与 SHA-256 校验文件](https://github.com/MingZhe1008/Focus/releases/tag/v0.4.0)
 
 Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、查询、排序和窗口控制。交互参考 [Everything 搜索](https://www.voidtools.com/support/everything/searching/)，界面采用 Windows 风格标题栏和双栏导航。运行时不调用 Everything 或其服务。
+
+[0.4.0 内存与搜索实测](docs/Memory-0.4.0.md) · [原始样本](bench/results/v0.4.0/)
 
 ![Focus 蓝白图标与小尺寸效果](docs/Focus-Icon-Sizes.png)
 
@@ -12,7 +14,7 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 
 ## 开始使用
 
-推荐运行 `Focus-0.3.10-Setup.exe`。点击“浏览…”选择 `D:\Program Files` 后，“安装位置”会自动填入 `D:\Program Files\Focus`。选中已有的 `Focus` 文件夹时不会重复添加。也可以手动输入完整路径。默认安装位置为 `%LOCALAPPDATA%\Programs\Focus`。安装后可从开始菜单启动，也可勾选创建桌面快捷方式。两处的名称均为 `Focus`。升级时安装器会核对并迁移自己创建的旧版 `Focus 搜索` 快捷方式。
+推荐运行 `Focus-0.4.0-Setup.exe`。点击“浏览…”选择 `D:\Program Files` 后，“安装位置”会自动填入 `D:\Program Files\Focus`。选中已有的 `Focus` 文件夹时不会重复添加。也可以手动输入完整路径。默认安装位置为 `%LOCALAPPDATA%\Programs\Focus`。安装后可从开始菜单启动，也可勾选创建桌面快捷方式。两处的名称均为 `Focus`。升级时安装器会核对并迁移自己创建的旧版 `Focus 搜索` 快捷方式。
 
 点击“安装”后，安装器会请求已安装的 Focus 正常退出并等待文件释放。如果其他程序仍占用文件，关闭占用程序后可在当前窗口点击“重试”。安装向导默认沿用上次的路径，也可更换目录。迁移后快捷方式会指向新位置。用户索引、偏好与收藏保存在 `%LOCALAPPDATA%\FocusSearch`，卸载后保留。详见[安装说明](installer/README.md)。
 
@@ -105,6 +107,12 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 - 快照 `index-v3.dat`、增量 `index-v3.delta`、核对进度 `index-v3.cursor`、偏好与收藏 `settings-v2.json` 和 WebView2 用户目录 `WebView-v3` 位于 `%LOCALAPPDATA%\FocusSearch`。指定目录使用 `scope-*` 子目录，离线清单使用 `list-*` 子目录。旧版 v1、v2 快照只读保留，旧 v3 快照在新版写入完成后替换。设置沿用 v2，在没有该文件时会尝试读取 `settings.json`。
 - 索引在本机保存文件名和路径，请保护此目录。快照写入磁盘时会先生成临时文件，需要额外空间。要清除索引，可在退出相关版本后移除对应的上述三份 v3 索引文件、`index-v2.dat` 和 `index-v1.dat`，不必移除设置文件。
 
+## 内存与索引
+
+0.4.0 可直接读取有效的 0.3.10 快照。每个目录内的文件名和拼音保存在连续的 UTF-8 缓冲区，每项的定长记录占 24 字节，另计文本、路径和查询索引。大型不可变数组放在 `%LOCALAPPDATA%\FocusSearch\scratch` 下的临时文件中，以只读方式按需映射。最后一个读取者释放映射后，系统自动删除相应文件。空间或权限不足时保留内存中的数据，此时占用会增加。
+
+临时文件需要额外磁盘空间，Windows 也会缓存已读页面。进程的专用工作集、包含驻留映射页的总工作集、系统文件缓存是不同指标。首次建库、后台重建、保存快照、大范围正则及其他全表操作会临时增加占用。详见[测试条件与结果](docs/Memory-0.4.0.md)。
+
 ## 查询加速
 
 后台按修改时间建立有序快照，按文件名的单字符、二元组、三元组和点号前缀生成倒排索引。低频项用差分编码，高频项用位图。长词从最短的候选列表开始，只有能证明全部候选都满足条件时才跳过逐项核实。类型、盘符和扩展名的结果与文件名索引同序，可以直接合并或求交集。没有预存测试词或缓存整条查询的答案。
@@ -116,6 +124,7 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 | 文件 | 作用 |
 | --- | --- |
 | `src/index.rs` | 文件夹快照、磁盘遍历、变更监听和离线核对 |
+| `src/records.rs`、`src/storage.rs` | 紧凑目录记录、只读映射和内存回退 |
 | `src/cache.rs` | 二进制快照、分块校验和增量记录 |
 | `src/query.rs` | 查询语法、分类、中文匹配与错误处理 |
 | `src/accelerator.rs` | 压缩倒排表、拼音补充索引、长词校验和分片查询 |
@@ -142,7 +151,7 @@ cargo test --locked --release
 
 随附的二进制使用 Rust 1.100.1 和 x86_64-pc-windows-gnu 构建。GNU 路线还需要可用的 MinGW-w64 工具及 Rust 自带的 rust-lld。打包脚本会复制对应的 x64 WebView2Loader.dll。MSVC 构建使用静态加载器。第三方声明见 THIRD-PARTY-NOTICES.txt。
 
-18 个默认 Rust 测试覆盖查询语法、后缀与目录排除、跨页排序、缓存恢复、跨盘变更、百万条记录查询和加速前后的结果一致性。配置 `FOCUS_TEST_EFU` 指向合成 EFU 后，可加 `-- --include-ignored` 运行全部 19 项测试。
+Rust 测试覆盖查询语法、后缀与目录排除、跨页排序、缓存恢复、跨盘变更、百万条记录查询和加速前后的结果一致性。配置 `FOCUS_TEST_EFU` 指向合成 EFU 后，可加 `-- --include-ignored` 运行包含外部数据集的全部测试。
 
 ### 桌面功能验证
 

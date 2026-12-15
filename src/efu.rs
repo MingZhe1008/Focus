@@ -2,7 +2,7 @@
 //! This importer supports absolute drive paths and numeric FILETIME fields.
 //! It does not open any paths named by the file list.
 use crate::{
-    index::{Bucket, Catalog, Item, Shared},
+    index::{Bucket, Catalog, Item, Items, Shared},
     ranked,
 };
 use std::{
@@ -35,7 +35,7 @@ pub fn load(path: &Path) -> io::Result<Shared> {
             "Expected Filename,Size,Date Modified,Date Created,Attributes",
         ));
     }
-    let mut dirs: BTreeMap<String, Vec<Item>> = BTreeMap::new();
+    let mut dirs: BTreeMap<String, Items> = BTreeMap::new();
     let mut implicit = BTreeSet::new();
     let mut explicit = BTreeSet::new();
     loop {
@@ -82,6 +82,9 @@ pub fn load(path: &Path) -> io::Result<Shared> {
                 .saturating_sub(11_644_473_600)
         };
         let (parent, n) = split(name);
+        if n.len() > u16::MAX as usize {
+            return Err(invalid("Filename too long"));
+        }
         if folder {
             explicit.insert(name.to_string());
         }
@@ -90,7 +93,7 @@ pub fn load(path: &Path) -> io::Result<Shared> {
             while !p.is_empty() && implicit.insert(p.to_string()) {
                 p = split(p).0.trim_end_matches('\\');
             }
-            dirs.insert(parent.to_owned(), Vec::new());
+            dirs.insert(parent.to_owned(), Items::default());
         }
         dirs.get_mut(parent)
             .unwrap()
@@ -103,10 +106,11 @@ pub fn load(path: &Path) -> io::Result<Shared> {
             .push(Item::new(n.into(), true, 0, 0));
     }
     let mut catalog = Catalog::default();
-    for (path, items) in dirs {
+    for (path, mut items) in dirs {
+        items.compact();
         catalog.put(Bucket {
             stamp: 0,
-            path,
+            path: path.into(),
             items,
         });
     }

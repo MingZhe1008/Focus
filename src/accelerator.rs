@@ -5,7 +5,8 @@
 //! The direct table covers ASCII grams only. A non-ASCII scalar occupies one
 //! sparse slot; we never allocate a table of all possible Unicode pairs.
 use crate::index::Bucket;
-use std::{collections::HashMap, mem::size_of, sync::Arc, thread};
+use crate::storage::{Array, Builder, Span};
+use std::{borrow::Cow, collections::HashMap, mem::size_of, sync::Arc, thread};
 
 // Printable ASCII folded to lowercase, with consecutive groups of 1, 2 and
 // 3 characters. The extra dot-prefixed group indexes any ".xyz" substring,
@@ -73,8 +74,8 @@ fn grams<const PHONETIC: bool>(s: &str, mut visit: impl FnMut(u32, usize)) {
 }
 
 enum Encoding {
-    Deltas(Vec<u8>),
-    Bits(Vec<u64>),
+    Deltas(Array<u8>),
+    Bits(Array<u64>),
 }
 /// A certificate shared by every occurrence list: the common bytes on
 /// either side of one witness gram in every posted filename. A query found
@@ -85,12 +86,15 @@ struct Context {
     anchor: usize,
     left: u8,
     right: u8,
+    // Short certificates stay with their posting. The existing anchor is
+    // still persisted and handles longer witnesses without truncation.
+    witness: [u8; 14],
 }
 impl Context {
     #[inline]
     fn observe(
         &mut self,
-        names: &str,
+        names: &[u8],
         begin: usize,
         at: usize,
         first: bool,
@@ -105,7 +109,7 @@ impl Context {
             }
             left = left.min(self.left as usize);
             right = right.min(self.right as usize);
-            let bytes = names.as_bytes();
+            let bytes = names;
             let old = self.anchor;
             let mut l = mandatory_left;
             while l < left && bytes[old - 1 - l] == bytes[new_anchor - 1 - l] {
@@ -122,11 +126,25 @@ impl Context {
         self.left = left as u8;
         self.right = right as u8;
     }
-    fn covers(&self, names: &str, needle: &[u8]) -> bool {
-        let p = self.anchor;
-        names.as_bytes()[p - self.left as usize..p + self.right as usize]
-            .windows(needle.len())
-            .any(|s| s == needle)
+    fn seal(&mut self, names: &[u8]) {
+        let width = self.left as usize + self.right as usize;
+        if width > 0 && width <= self.witness.len() {
+            let begin = self.anchor - self.left as usize;
+            self.witness[..width].copy_from_slice(&names[begin..begin + width]);
+        }
+    }
+    fn covers(&self, names: &Array<u8>, needle: &[u8]) -> bool {
+        let width = self.left as usize + self.right as usize;
+        if needle.len() > width {
+            return false;
+        }
+        let bytes = if width <= self.witness.len() {
+            &self.witness[..width]
+        } else {
+            let begin = self.anchor - self.left as usize;
+            &names[begin..begin + width]
+        };
+        bytes.windows(needle.len()).any(|s| s == needle)
     }
 }
 struct Posting {
@@ -141,7 +159,7 @@ impl Default for Posting {
             context: Context::default(),
             last: u32::MAX,
             len: 0,
-            data: Encoding::Deltas(Vec::new()),
+            data: Encoding::Deltas(Array::default()),
         }
     }
 }
@@ -157,8 +175,9 @@ impl Posting {
         self.last = id;
         self.len += 1;
         match &mut self.data {
-            Encoding::Bits(v) => v[id as usize / 64] |= 1 << (id % 64),
+            Encoding::Bits(v) => v.as_mut_vec()[id as usize / 64] |= 1 << (id % 64),
             Encoding::Deltas(v) => {
+                let v = v.as_mut_vec();
                 while gap >= 128 {
                     v.push((gap as u8) | 128);
                     gap >>= 7;
@@ -169,7 +188,7 @@ impl Posting {
                     for x in self.ids() {
                         bits[x as usize / 64] |= 1 << (x % 64)
                     }
-                    self.data = Encoding::Bits(bits)
+                    self.data = Encoding::Bits(Array::owned(bits))
                 }
             }
         }
@@ -177,7 +196,7 @@ impl Posting {
     fn finish(&mut self) {
         if let Encoding::Deltas(v) = &mut self.data {
             if v.capacity() > v.len() + 32 {
-                v.shrink_to_fit()
+                v.as_mut_vec().shrink_to_fit()
             }
         }
     }
@@ -237,21 +256,111 @@ impl Iterator for Ids<'_> {
     }
 }
 
+enum Offsets {
+    Small(Array<u32>),
+    Wide(Array<usize>),
+}
+impl Default for Offsets {
+    fn default() -> Self {
+        Self::Small(Array::default())
+    }
+}
+impl Offsets {
+    fn with_capacity(n: usize) -> Self {
+        Self::Small(Array::owned(Vec::with_capacity(n)))
+    }
+    fn push(&mut self, at: usize) {
+        match self {
+            Self::Small(v) if at <= u32::MAX as usize => v.push(at as u32),
+            Self::Small(v) => {
+                let mut wide = Vec::with_capacity(v.capacity().max(v.len() + 1));
+                wide.extend(v.iter().map(|&n| n as usize));
+                wide.push(at);
+                *self = Self::Wide(Array::owned(wide));
+            }
+            Self::Wide(v) => v.push(at),
+        }
+    }
+    fn len(&self) -> usize {
+        match self {
+            Self::Small(v) => v.len(),
+            Self::Wide(v) => v.len(),
+        }
+    }
+    fn bytes(&self) -> usize {
+        match self {
+            Self::Small(v) => v.capacity() * size_of::<u32>(),
+            Self::Wide(v) => v.capacity() * size_of::<usize>(),
+        }
+    }
+    #[inline]
+    fn range(&self, k: usize) -> std::ops::Range<usize> {
+        match self {
+            Self::Small(v) => v[k] as usize..v[k + 1] as usize,
+            Self::Wide(v) => v[k]..v[k + 1],
+        }
+    }
+}
+
 #[derive(Default)]
 struct Part {
     // 1-based list numbers; zero is the empty posting.
     direct: Vec<u32>,
     // Folded filenames in row order keep candidate verification contiguous.
-    names: String,
-    // Byte offsets can exceed 4 GiB even when all row IDs fit u32.
-    offsets: Vec<usize>,
+    names: Array<u8>,
+    // Usually four bytes per row. Very long names may produce a shard over 4 GiB.
+    offsets: Offsets,
     sparse: HashMap<u32, u32>,
     postings: Vec<Posting>,
     phonetic: HashMap<u32, Posting>,
+    // One bit per row avoids random catalog lookups for names without aliases.
+    has_phonetic: Vec<u64>,
     start: u32,
+    frozen: bool,
 }
 type Row = (u32, u32);
 impl Part {
+    // Publish only after the entire shard was mapped successfully. On a full
+    // disk or denied mapping, every heap-backed array remains usable.
+    fn freeze(&mut self) {
+        if self.frozen {
+            return;
+        }
+        self.frozen = true;
+        enum Position {
+            Deltas(Span<u8>),
+            Bits(Span<u64>),
+        }
+        let mut builder = Builder::default();
+        let names = builder.push(&self.names[..]);
+        let (small, wide) = match &self.offsets {
+            Offsets::Small(v) => (Some(builder.push(&v[..])), None),
+            Offsets::Wide(v) => (None, Some(builder.push(&v[..]))),
+        };
+        let mut positions = Vec::with_capacity(self.postings.len() + self.phonetic.len());
+        // Pair each range with the same posting without relying on HashMap
+        // traversal order across two separate passes.
+        for p in self.postings.iter_mut().chain(self.phonetic.values_mut()) {
+            let range = match &p.data {
+                Encoding::Deltas(v) => Position::Deltas(builder.push(&v[..])),
+                Encoding::Bits(v) => Position::Bits(builder.push(&v[..])),
+            };
+            positions.push((p, range));
+        }
+        let Some(map) = builder.finish() else { return };
+        self.names = Array::mapped(map.clone(), names);
+        self.offsets = match (small, wide) {
+            (Some(range), None) => Offsets::Small(Array::mapped(map.clone(), range)),
+            (None, Some(range)) => Offsets::Wide(Array::mapped(map.clone(), range)),
+            _ => unreachable!(),
+        };
+        for (posting, pos) in positions {
+            posting.data = match pos {
+                Position::Deltas(span) => Encoding::Deltas(Array::mapped(map.clone(), span)),
+                Position::Bits(span) => Encoding::Bits(Array::mapped(map.clone(), span)),
+            }
+        }
+    }
     #[inline]
     fn slot(&self, key: u32) -> u32 {
         if key < self.direct.len() as u32 {
@@ -264,8 +373,9 @@ impl Part {
         let words = order.len().div_ceil(64);
         let mut part = Self {
             start,
-            names: String::with_capacity(order.len() * 24),
-            offsets: Vec::with_capacity(order.len() + 1),
+            has_phonetic: vec![0; words],
+            names: Array::owned(Vec::with_capacity(order.len() * 24)),
+            offsets: Offsets::with_capacity(order.len() + 1),
             direct: vec![
                 0;
                 if order.len() >= 5000 {
@@ -278,13 +388,15 @@ impl Part {
             ..Self::default()
         };
         for (row, &(d, i)) in order.iter().enumerate() {
-            let item = &dirs[d as usize].items[i as usize];
+            let item = dirs[d as usize].items.get(i as usize);
             let id = row as u32;
             let begin = part.names.len();
             part.offsets.push(begin);
-            part.names.push_str(&item.name);
-            part.names[begin..].make_ascii_lowercase();
-            grams::<false>(&item.name, |key, at| {
+            part.names
+                .as_mut_vec()
+                .extend_from_slice(item.name.as_bytes());
+            part.names.as_mut_vec()[begin..].make_ascii_lowercase();
+            grams::<false>(item.name, |key, at| {
                 let slot = if key < part.direct.len() as u32 {
                     &mut part.direct[key as usize]
                 } else {
@@ -307,7 +419,8 @@ impl Part {
                 }
                 p.add(id, words);
             });
-            if let Some(py) = &item.phonetic {
+            if let Some(py) = item.phonetic {
+                part.has_phonetic[row / 64] |= 1 << (row % 64);
                 grams::<true>(py, |key, _| {
                     // Alias-only postings remain disjoint from each name
                     // posting, making their summed count exact.
@@ -318,17 +431,19 @@ impl Part {
             }
         }
         for p in part.postings.iter_mut().chain(part.phonetic.values_mut()) {
+            p.context.seal(&part.names);
             p.finish()
         }
         part.postings.shrink_to_fit();
-        part.names.shrink_to_fit();
+        part.names.as_mut_vec().shrink_to_fit();
         part.offsets.push(part.names.len());
         part
     }
     fn memory_bytes(&self) -> usize {
-        self.offsets.capacity() * size_of::<usize>()
+        self.offsets.bytes()
             + self.names.capacity()
             + self.direct.capacity() * 4
+            + self.has_phonetic.capacity() * 8
             + self.postings.capacity() * size_of::<Posting>()
             + self.sparse.capacity() * (size_of::<(u32, u32)>() + 1)
             + self.phonetic.capacity() * (size_of::<(u32, Posting)>() + 1)
@@ -339,6 +454,165 @@ impl Part {
                 .map(Posting::bytes)
                 .sum::<usize>()
     }
+}
+
+struct Needle<'a> {
+    bytes: Cow<'a, [u8]>,
+    pinyin: bool,
+    direct: Option<u32>,
+    keys: Vec<u32>,
+}
+impl<'a> Needle<'a> {
+    fn new(text: &'a str, pinyin: bool) -> Self {
+        let pinyin = pinyin && text.len() >= 2 && text.bytes().all(|c| c.is_ascii_alphabetic());
+        let ascii = text.is_ascii();
+        let direct = if ascii {
+            text.len() <= 3 || text.len() == 4 && text.starts_with('.')
+        } else {
+            text.chars().nth(1).is_none()
+        };
+        let mut out = Self {
+            bytes: Cow::Borrowed(text.as_bytes()),
+            pinyin,
+            direct: None,
+            keys: Vec::new(),
+        };
+        if direct {
+            // The last gram is the entire term. No allocations, no shard
+            // scans of shorter prefixes, and no need to build a substring finder.
+            grams::<false>(text, |key, _| out.direct = Some(key));
+        } else {
+            if text.bytes().any(|c| c.is_ascii_uppercase()) {
+                out.bytes = Cow::Owned(text.as_bytes().to_ascii_lowercase());
+            }
+            out.keys.reserve(text.len());
+            grams::<false>(text, |key, _| {
+                // For contiguous printable ASCII every unigram and digram
+                // is already implied by at least one indexed trigram.
+                if key >= TRI || !ascii {
+                    out.keys.push(key);
+                }
+            });
+        }
+        out
+    }
+    fn select<'a_>(&self, shard: &'a_ Part) -> Option<Selection<'a_>> {
+        let mut selected: Option<Selection<'a_>> = None;
+        let keys = if self.direct.is_some() {
+            self.direct.as_slice()
+        } else {
+            &self.keys
+        };
+        for &key in keys {
+            let primary = &shard.postings[shard.slot(key) as usize];
+            let alias = if self.pinyin {
+                shard.phonetic.get(&key)
+            } else {
+                None
+            };
+            let len = primary.len as usize + alias.map_or(0, |p| p.len as usize);
+            if len == 0 {
+                return None;
+            }
+            if let Some(choice) = &mut selected {
+                if std::ptr::eq(primary, choice.primary) && alias.is_none() {
+                    continue;
+                }
+                if len > choice.len {
+                    if alias.is_none() && choice.secondary.is_none_or(|p| p.len > primary.len) {
+                        choice.secondary = Some(primary);
+                    }
+                    continue;
+                }
+            }
+            let exact = self.direct.is_some()
+                || (alias.is_none()
+                    && key >= TRI
+                    && primary.context.covers(&shard.names, &self.bytes));
+            let secondary = selected.and_then(|old| {
+                if old.alias.is_none() {
+                    Some(old.primary)
+                } else {
+                    old.secondary
+                }
+            });
+            selected = Some(Selection {
+                primary,
+                alias,
+                secondary,
+                exact,
+                len,
+            });
+            if exact {
+                break;
+            }
+        }
+        selected
+    }
+}
+
+struct Selection<'a> {
+    primary: &'a Posting,
+    alias: Option<&'a Posting>,
+    secondary: Option<&'a Posting>,
+    exact: bool,
+    len: usize,
+}
+
+// Amortized linear membership test for nondecreasing IDs. Bitmap postings
+// have direct access, delta postings stream at most once per shard.
+enum Membership<'a> {
+    Bits(&'a [u64]),
+    Sparse(std::iter::Peekable<Ids<'a>>),
+}
+impl<'a> Membership<'a> {
+    fn new(list: &'a Posting) -> Self {
+        match &list.data {
+            Encoding::Bits(bits) => Self::Bits(bits),
+            Encoding::Deltas(_) => Self::Sparse(list.ids().peekable()),
+        }
+    }
+    #[inline]
+    fn contains(&mut self, id: u32) -> bool {
+        match self {
+            Self::Bits(bits) => bits[id as usize / 64] & (1u64 << (id % 64)) != 0,
+            Self::Sparse(ids) => {
+                while ids.peek().is_some_and(|&i| i < id) {
+                    ids.next();
+                }
+                ids.peek() == Some(&id)
+            }
+        }
+    }
+}
+
+fn matches_name(
+    shard: &Part,
+    local: u32,
+    dirs: &[Arc<Bucket>],
+    order: &[Row],
+    query: &Needle<'_>,
+    finder: &memchr::memmem::Finder<'_>,
+) -> bool {
+    if finder
+        .find(&shard.names[shard.offsets.range(local as usize)])
+        .is_some()
+    {
+        return true;
+    }
+    if !query.pinyin || shard.has_phonetic[local as usize / 64] & (1u64 << (local % 64)) == 0 {
+        return false;
+    }
+    let (d, i) = order[(shard.start + local) as usize];
+    dirs[d as usize]
+        .items
+        .get(i as usize)
+        .phonetic
+        .is_some_and(|p| {
+            p.as_bytes()
+                .windows(query.bytes.len())
+                .any(|w| w.eq_ignore_ascii_case(&query.bytes))
+        })
 }
 
 #[derive(Default)]
@@ -358,28 +632,35 @@ impl Accelerator {
             .min(4);
         let jobs = order.len().div_ceil(400_000).min(parallelism);
         let chunk = order.len().div_ceil(jobs);
-        let parts = if jobs == 1 {
-            vec![Part::build(dirs, order, 0)]
-        } else {
+        // Bound live build buffers independently of the number of query
+        // shards. Retire each worker's vectors before starting the next pair.
+        let lanes = if order.len() >= 2_000_000 { 2 } else { jobs };
+        let mut parts = Vec::with_capacity(jobs);
+        for batch in order.chunks(chunk * lanes) {
+            let base = parts.len() * chunk;
             thread::scope(|scope| {
-                order
+                let pending: Vec<_> = batch
                     .chunks(chunk)
                     .enumerate()
                     .map(|(i, slice)| {
-                        scope.spawn(move || Part::build(dirs, slice, (i * chunk) as u32))
+                        scope.spawn(move || {
+                            let mut part = Part::build(dirs, slice, (base + i * chunk) as u32);
+                            part.freeze();
+                            part
+                        })
                     })
-                    .collect::<Vec<_>>()
-                    .into_iter()
-                    .map(|handle| handle.join().unwrap())
-                    .collect()
-            })
-        };
+                    .collect();
+                for job in pending {
+                    parts.push(job.join().unwrap());
+                }
+            });
+        }
         Self {
             parts,
             len: order.len(),
         }
     }
-    // Approximate heap payload; excludes the catalog and row permutation
+    // Approximate index payload, including mapped arrays; excludes the catalog and row permutation
     // already owned by the caller, allocator metadata and thread stacks.
     pub fn memory_bytes(&self) -> usize {
         self.parts.iter().map(Part::memory_bytes).sum::<usize>()
@@ -393,6 +674,113 @@ impl Accelerator {
         pinyin: bool,
     ) -> Vec<u32> {
         self.search_page(dirs, order, text, pinyin, 0, usize::MAX).1
+    }
+    pub(crate) fn freeze(&mut self) {
+        for part in &mut self.parts {
+            part.freeze();
+        }
+    }
+    /// Upper bound for choosing the smallest positive seed in a conjunction.
+    pub(crate) fn estimate(&self, text: &str, pinyin: bool) -> usize {
+        if text.is_empty() {
+            return self.len;
+        }
+        let query = Needle::new(text, pinyin);
+        self.parts
+            .iter()
+            .filter_map(|p| query.select(p))
+            .map(|s| s.len)
+            .sum()
+    }
+    /// Return a count only if the postings alone prove it on every shard.
+    pub(crate) fn exact_count(&self, text: &str, pinyin: bool) -> Option<usize> {
+        if text.is_empty() {
+            return Some(self.len);
+        }
+        let query = Needle::new(text, pinyin);
+        let mut total = 0;
+        for shard in &self.parts {
+            if let Some(sel) = query.select(shard) {
+                if !sel.exact {
+                    return None;
+                }
+                total += sel.len;
+            }
+        }
+        Some(total)
+    }
+    /// Intersect (or subtract) a term against an already sorted candidate set.
+    /// Only the matching rows are written back. No materialized right-hand side.
+    pub(crate) fn retain(
+        &self,
+        dirs: &[Arc<Bucket>],
+        order: &[Row],
+        text: &str,
+        pinyin: bool,
+        negative: bool,
+        rows: &mut Vec<u32>,
+    ) {
+        if text.is_empty() {
+            if negative {
+                rows.clear()
+            }
+            return;
+        }
+        let query = Needle::new(text, pinyin);
+        let mut finder = None;
+        let (mut start, mut write) = (0, 0);
+        for shard in &self.parts {
+            let end = shard.start + (shard.offsets.len() - 1) as u32;
+            let stop = start + rows[start..].partition_point(|&id| id < end);
+            if stop == start {
+                continue;
+            }
+            if let Some(sel) = query.select(shard) {
+                let mut primary = Membership::new(sel.primary);
+                let mut alias = sel.alias.map(Membership::new);
+                // If there are vastly more postings than candidates it is
+                // cheaper to check the candidate names than to stream all IDs.
+                let scan_names = sel.len > (stop - start).saturating_mul(96)
+                    && !matches!(primary, Membership::Bits(_));
+                for pos in start..stop {
+                    let id = rows[pos];
+                    let local = id - shard.start;
+                    let matched = if scan_names && query.direct.is_none() {
+                        matches_name(
+                            shard,
+                            local,
+                            dirs,
+                            order,
+                            &query,
+                            finder.get_or_insert_with(|| memchr::memmem::Finder::new(&query.bytes)),
+                        )
+                    } else {
+                        (primary.contains(local)
+                            || alias.as_mut().is_some_and(|a| a.contains(local)))
+                            && (sel.exact
+                                || matches_name(
+                                    shard,
+                                    local,
+                                    dirs,
+                                    order,
+                                    &query,
+                                    finder.get_or_insert_with(|| {
+                                        memchr::memmem::Finder::new(&query.bytes)
+                                    }),
+                                ))
+                    };
+                    if matched != negative {
+                        rows[write] = id;
+                        write += 1;
+                    }
+                }
+            } else if negative {
+                rows.copy_within(start..stop, write);
+                write += stop - start;
+            }
+            start = stop;
+        }
+        rows.truncate(write);
     }
     pub fn search_page(
         &self,
@@ -408,98 +796,121 @@ impl Accelerator {
             let end = offset.saturating_add(limit).min(self.len);
             return (self.len, (offset.min(end) as u32..end as u32).collect());
         }
-        let py = pinyin && text.len() >= 2 && text.bytes().all(|x| x.is_ascii_alphabetic());
-        let folded = text.to_ascii_lowercase();
-        let needle = folded.as_bytes();
-        let finder = memchr::memmem::Finder::new(needle);
-        let direct = (text.is_ascii()
-            && (text.len() <= 3 || text.len() == 4 && text.starts_with('.')))
-            || (!text.is_ascii() && text.chars().count() == 1);
+        let query = Needle::new(text, pinyin);
+        // Only parallelize substantial verification work. Short exact lookups
+        // stay on the query worker. For a deep page use the sequential cursor
+        // instead of materializing a long prefix on each shard.
+        if query.direct.is_none() && self.parts.len() > 1 && offset <= 2048 {
+            let work = self
+                .parts
+                .iter()
+                .filter_map(|part| query.select(part))
+                .filter(|s| !s.exact)
+                .map(|s| s.len)
+                .sum::<usize>();
+            if work >= 12000 && work <= 500000 {
+                let prefix = offset.saturating_add(limit);
+                let run = |part: &Part| {
+                    Self::scan(std::slice::from_ref(part), dirs, order, &query, 0, prefix)
+                };
+                return thread::scope(|scope| {
+                    let jobs: Vec<_> = self.parts[1..]
+                        .iter()
+                        .map(|part| scope.spawn(move || run(part)))
+                        .collect();
+                    let (mut total, mut ids) = run(&self.parts[0]);
+                    for job in jobs {
+                        let (n, rows) = job.join().unwrap();
+                        total += n;
+                        let take = rows.len().min(prefix - ids.len());
+                        ids.extend_from_slice(&rows[..take]);
+                    }
+                    ids.drain(..offset.min(ids.len()));
+                    (total, ids)
+                });
+            }
+        }
+        Self::scan(&self.parts, dirs, order, &query, offset, limit)
+    }
+    fn scan(
+        parts: &[Part],
+        dirs: &[Arc<Bucket>],
+        order: &[Row],
+        query: &Needle<'_>,
+        offset: usize,
+        limit: usize,
+    ) -> (usize, Vec<u32>) {
+        let mut finder = None;
         let mut result = Vec::new();
         let mut total = 0usize;
-        let mut keys = Vec::with_capacity(text.len() * 3);
-        grams::<false>(text, |k, _| keys.push(k));
-        for shard in &self.parts {
-            let mut best = usize::MAX;
-            let mut certified = false;
-            let mut lists = None;
-            for &key in &keys {
-                let primary = &shard.postings[shard.slot(key) as usize];
-                let alias = if py && key >= A {
-                    shard.phonetic.get(&key)
-                } else {
-                    None
-                };
-                if py && key < A {
-                    continue;
-                }
-                let len = primary.len as usize + alias.map_or(0, |p| p.len as usize);
-                if len <= best {
-                    best = len;
-                    lists = Some((primary, alias));
-                    if len == 0 {
-                        break;
-                    }
-                    if !direct
-                        && alias.is_none()
-                        && key >= TRI
-                        && primary.context.covers(&shard.names, needle)
-                    {
-                        certified = true;
-                        break;
-                    }
-                }
-            }
-            let Some((name, alias)) = lists else { continue };
-            if best == 0 {
+        for shard in parts {
+            let Some(sel) = query.select(shard) else {
                 continue;
-            }
-            let mut visit = |ids: &mut dyn Iterator<Item = u32>| {
-                if direct || certified {
-                    let skip = offset.saturating_sub(total).min(best);
-                    let take = (best - skip).min(limit - result.len());
-                    if take != 0 {
-                        result.reserve(take);
-                        result.extend(ids.skip(skip).take(take).map(|i| shard.start + i))
-                    }
-                    total += best;
-                } else {
-                    for local in ids {
-                        let id = shard.start + local;
-                        let k = local as usize;
-                        let s = &shard.names[shard.offsets[k]..shard.offsets[k + 1]];
-                        let alias_matches = || {
-                            let (d, i) = order[id as usize];
-                            dirs[d as usize].items[i as usize]
-                                .phonetic
-                                .as_ref()
-                                .is_some_and(|p| {
-                                    p.as_bytes()
-                                        .windows(needle.len())
-                                        .any(|w| w.eq_ignore_ascii_case(needle))
-                                })
-                        };
-                        if finder.find(s.as_bytes()).is_some() || (py && alias_matches()) {
-                            if total >= offset && result.len() < limit {
-                                result.push(id)
-                            }
-                            total += 1
-                        }
-                    }
-                }
             };
-            if let Some(p) = alias {
-                let mut a = name.ids().peekable();
-                let mut b = p.ids().peekable();
-                let mut merged = std::iter::from_fn(|| match (a.peek(), b.peek()) {
+            let mut a = sel.primary.ids().peekable();
+            let mut b = sel.alias.map(|p| p.ids().peekable());
+            let ids = std::iter::from_fn(|| {
+                let Some(b) = &mut b else { return a.next() };
+                match (a.peek(), b.peek()) {
                     (Some(x), Some(y)) if x <= y => a.next(),
-                    (Some(_), Some(_)) => b.next(),
                     (Some(_), None) => a.next(),
                     _ => b.next(),
-                });
-                visit(&mut merged)
+                }
+            });
+            if sel.exact {
+                let skip = offset.saturating_sub(total).min(sel.len);
+                let take = (sel.len - skip).min(limit - result.len());
+                if take != 0 {
+                    result.reserve(take);
+                    result.extend(ids.skip(skip).take(take).map(|i| shard.start + i));
+                }
+                total += sel.len;
+                continue;
+            }
+            // A second selective gram frequently eliminates almost every
+            // numeric/hash candidate before any filename page is touched.
+            let mut test = sel
+                .secondary
+                .filter(|other| {
+                    matches!(other.data, Encoding::Bits(_))
+                        || other.len as usize <= sel.len.saturating_mul(4)
+                })
+                .map(Membership::new);
+            // Overlapping trigrams of serial numbers and hashes are often
+            // strongly correlated. Intersect another selective gram before
+            // fetching scattered filenames. An alias can satisfy a gram
+            // without the name doing so, so never use that list alone.
+            let mut third = if test.is_some() && sel.len >= 64 && query.keys.len() >= 3 {
+                query
+                    .keys
+                    .iter()
+                    .filter_map(|&key| {
+                        let p = &shard.postings[shard.slot(key) as usize];
+                        (!std::ptr::eq(p, sel.primary)
+                            && !sel.secondary.is_some_and(|b| std::ptr::eq(p, b))
+                            && !(query.pinyin && shard.phonetic.contains_key(&key))
+                            && (matches!(p.data, Encoding::Bits(_))
+                                || p.len as usize <= sel.len.saturating_mul(4)))
+                        .then_some(p)
+                    })
+                    .min_by_key(|p| p.len)
+                    .map(Membership::new)
             } else {
-                visit(&mut name.ids())
+                None
+            };
+            let finder = finder.get_or_insert_with(|| memchr::memmem::Finder::new(&query.bytes));
+            for local in ids {
+                if test.as_mut().is_some_and(|p| !p.contains(local))
+                    || third.as_mut().is_some_and(|p| !p.contains(local))
+                {
+                    continue;
+                }
+                if matches_name(shard, local, dirs, order, query, finder) {
+                    if total >= offset && result.len() < limit {
+                        result.push(shard.start + local)
+                    }
+                    total += 1;
+                }
             }
         }
         (total, result)
@@ -606,7 +1017,7 @@ mod tests {
                     .iter()
                     .enumerate()
                     .filter_map(|(i, &(d, f))| {
-                        let item = &dirs[d as usize].items[f as usize];
+                        let item = dirs[d as usize].items.get(f as usize);
                         let name_matches = item.name.to_ascii_lowercase().contains(&folded);
                         let py_matches = py
                             && token.len() >= 2
@@ -631,6 +1042,94 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn conjunctions_match_full_search_before_and_after_mapping() {
+        let (dirs, order) = dataset(16384);
+        let mut idx = Accelerator::build(&dirs, &order);
+        for mapped in [false, true] {
+            if mapped {
+                idx.freeze();
+            }
+            for py in [false, true] {
+                for term in [
+                    "", "a", "REPORT", "预算", "foo_", "BG", "bAogao", ".txt", "01000", "00001",
+                    "zzzzz",
+                ] {
+                    let all = idx.search(&dirs, &order, term, py);
+                    assert!(idx.estimate(term, py) >= all.len());
+                    if let Some(n) = idx.exact_count(term, py) {
+                        assert_eq!(n, all.len());
+                    }
+                    for negative in [false, true] {
+                        for step in [1, 7, 1001] {
+                            let mut seed: Vec<_> = (0..order.len() as u32).step_by(step).collect();
+                            let mut expected = seed.clone();
+                            expected.retain(|id| all.binary_search(id).is_ok() != negative);
+                            idx.retain(&dirs, &order, term, py, negative, &mut seed);
+                            assert_eq!(
+                                seed, expected,
+                                "{term}, pinyin={py}, exclude={negative}, step={step}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    #[test]
+    fn large_offset_promotes_without_truncation() {
+        let mut x = Offsets::with_capacity(3);
+        x.push(0);
+        x.push(u32::MAX as usize);
+        x.push((u32::MAX as usize) + 8);
+        assert_eq!(x.range(0), 0..u32::MAX as usize);
+        assert_eq!(x.range(1), (u32::MAX as usize)..(u32::MAX as usize) + 8);
+    }
+
+    #[test]
+    fn concurrent_verification_preserves_offsets_and_order() {
+        let n = 32000;
+        let dirs = vec![Arc::new(Bucket {
+            path: "T:\\".into(),
+            stamp: 0,
+            items: (0..n)
+                .map(|i| {
+                    Item::new(
+                        if i % 3 == 0 { "abc-bcd" } else { "abcd" }.into(),
+                        false,
+                        0,
+                        0,
+                    )
+                })
+                .collect(),
+        })];
+        let order: Vec<_> = (0..n as u32).map(|i| (0, i)).collect();
+        let idx = Accelerator {
+            len: n,
+            parts: order
+                .chunks(8000)
+                .enumerate()
+                .map(|(i, c)| Part::build(&dirs, c, 8000 * i as u32))
+                .collect(),
+        };
+        let expected: Vec<_> = (0..n as u32).filter(|id| id % 3 != 0).collect();
+        for (offset, limit) in [
+            (0, 0),
+            (0, 160),
+            (137, 6000),
+            (2000, usize::MAX),
+            (8200, 100),
+        ] {
+            let (count, rows) = idx.search_page(&dirs, &order, "abcd", false, offset, limit);
+            assert_eq!(count, expected.len());
+            assert_eq!(
+                rows,
+                expected[offset..offset.saturating_add(limit).min(count)]
+            );
+        }
+    }
+
     #[test]
     fn compressed_sparse_ids_and_dense_bitsets() {
         let mut sparse = Posting::default();
@@ -689,7 +1188,7 @@ impl Posting {
         match &self.data {
             Encoding::Bits(v) => {
                 w.byte(1)?;
-                for &word in v {
+                for &word in v.iter() {
                     w.wide(word)?;
                 }
             }
@@ -717,6 +1216,7 @@ impl Posting {
             anchor,
             left,
             right,
+            ..Default::default()
         };
         let words = n.div_ceil(64);
         let data = match r.byte()? {
@@ -732,7 +1232,7 @@ impl Posting {
                     total == len as usize
                         && (n % 64 == 0 || bits.last().copied().unwrap_or(0) >> (n % 64) == 0),
                 )?;
-                Encoding::Bits(bits)
+                Encoding::Bits(Array::owned(bits))
             }
             0 => {
                 let size = r.count(words * 8, 1)?;
@@ -754,7 +1254,7 @@ impl Posting {
                     }
                 }
                 check(shift == 0 && count == len as u64)?;
-                Encoding::Deltas(data)
+                Encoding::Deltas(Array::owned(data))
             }
             _ => return Err(std::io::ErrorKind::InvalidData.into()),
         };
@@ -812,8 +1312,9 @@ impl Accelerator {
             check(expected >= n && expected <= n.saturating_mul(4096))?;
             let mut part = Part {
                 start: first as u32,
-                names: String::with_capacity(expected.min(n.saturating_mul(80))),
-                offsets: Vec::with_capacity(n + 1),
+                has_phonetic: vec![0; n.div_ceil(64)],
+                names: Array::owned(Vec::with_capacity(expected.min(n.saturating_mul(80)))),
+                offsets: Offsets::with_capacity(n + 1),
                 direct: vec![
                     0;
                     if n >= 5000 {
@@ -825,20 +1326,26 @@ impl Accelerator {
                 postings: vec![Posting::default()],
                 ..Default::default()
             };
-            for &(d, i) in &order[first..first + n] {
-                let name = &dirs[d as usize].items[i as usize].name;
+            for (row, &(d, i)) in order[first..first + n].iter().enumerate() {
+                let item = dirs[d as usize].items.get(i as usize);
+                if item.phonetic.is_some() {
+                    part.has_phonetic[row / 64] |= 1 << (row % 64);
+                }
+                let name = item.name;
                 let at = part.names.len();
                 part.offsets.push(at);
-                part.names.push_str(name);
-                part.names[at..].make_ascii_lowercase();
+                part.names.as_mut_vec().extend_from_slice(name.as_bytes());
+                part.names.as_mut_vec()[at..].make_ascii_lowercase();
             }
             check(part.names.len() == expected)?;
             part.offsets.push(expected);
             let count = r.count(UNICODE as usize + 0x110000, 23)?;
+            part.postings.reserve_exact(count);
             for _ in 0..count {
-                part.postings.push(Posting::load(r, n, expected)?);
+                let mut posting = Posting::load(r, n, expected)?;
+                posting.context.seal(&part.names);
+                part.postings.push(posting);
             }
-            part.postings.shrink_to_fit();
             for _ in 0..count {
                 let key = r.word()?;
                 let id = r.word()?;
@@ -858,6 +1365,9 @@ impl Accelerator {
                 )?;
             }
             first += n;
+            // Retire the mutable buffers before decoding the next shard.
+            // Calling freeze() on the finished accelerator remains a no-op.
+            part.freeze();
             parts.push(part);
         }
         check(first == order.len())?;

@@ -103,7 +103,7 @@ const marks = {
   app: "M7 7h3.5v3.5H7zm6.5 0H17v3.5h-3.5zM7 13.5h3.5V17H7zm6.5 0H17V17h-3.5z",
   other: "M8 6.5h5l3 3v8H8zM13 6.5v3h3",
 };
-function fileIcon(r) {
+function fileIconKey(r) {
   let key = r[2];
   if (key === "doc") {
     const ext = r[0].split(".").pop().toLowerCase();
@@ -111,6 +111,10 @@ function fileIcon(r) {
     if (["csv", "xlsx", "xls"].includes(ext)) key = "sheet";
     if (["ppt", "pptx"].includes(ext)) key = "slide";
   }
+  return key;
+}
+function fileIcon(r) {
+  const key = fileIconKey(r);
   const body = key === "folder" ? marks.folder :
     '<rect x="2" y="2" width="20" height="20" rx="5.3" fill="currentColor" fill-opacity=".13"/>' +
     '<path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="' +
@@ -118,7 +122,7 @@ function fileIcon(r) {
   return '<svg viewBox="0 0 24 24" class="fileicon f-' + key + '" aria-hidden="true">' + body + '</svg>';
 }
 
-let version = "0.3.10",
+let version = "0.4.0",
   drives = [],
   hotkey = false,
   prefs = { stars: [], theme: "auto", pinyin: true, grid: false, detail: false,
@@ -155,7 +159,7 @@ function briefPath(p) {
   if (p.length < 35 || pieces.length < 4) return p;
   return pieces[0] + "\\…\\" + pieces.slice(-2).join("\\") + "\\";
 }
-const isStar = (r) => prefs.stars.includes(pathOf(r));
+const isStar = (r) => prefs.stars.length > 0 && prefs.stars.includes(pathOf(r));
 const save = () => send("save", { prefs });
 function toast(msg) {
   clearTimeout(toastTimer);
@@ -473,7 +477,10 @@ function updateRow(slot, i, r, top) {
     el.innerHTML = '<span class="filename"><span class="label"></span><i class="markStar" hidden>' +
       icon("stars") + '</i></span><span></span><span></span><span class="num"></span>';
     const [file, path, modified, size] = el.children;
-    row = { el, file, label: file.firstChild, star: file.lastChild, path, modified, size };
+    // Reuse text nodes between results, including while typing a prefix.
+    const text = (cell) => cell.appendChild(document.createTextNode(""));
+    row = { el, file, label: text(file.firstChild), star: file.lastChild,
+      path: text(path), modified: text(modified), size: text(size) };
     rows.push(row);
   }
   const el = row.el;
@@ -487,11 +494,11 @@ function updateRow(slot, i, r, top) {
     el.style.top = top + "px";
     row.top = top;
   }
-  row.star.hidden = !isStar(r);
+  const hideStar = !isStar(r);
+  if (row.star.hidden !== hideStar) row.star.hidden = hideStar;
   if (row.value !== r) {
     const [name, path, kind, size, time] = r;
-    const ext = name.slice(name.lastIndexOf(".") + 1).toUpperCase();
-    const key = kind + (name.includes(".") && /^[A-Z0-9]{1,4}$/.test(ext) ? "." + ext : "");
+    const key = fileIconKey(r);
     if (key !== row.key) {
       let template = iconTemplates.get(key);
       if (!template) {
@@ -507,11 +514,13 @@ function updateRow(slot, i, r, top) {
       row.svg = svg;
       row.key = key;
     }
-    el.title = path + name;
-    row.label.textContent = name;
-    row.path.textContent = briefPath(path);
-    row.modified.textContent = date(time);
-    row.size.textContent = kind === "folder" ? "—" : bytes(size);
+    const prev = row.value;
+    if (prev?.[0] !== name || prev?.[1] !== path) el.title = path + name;
+    if (prev?.[0] !== name) row.label.data = name;
+    if (prev?.[1] !== path) row.path.data = briefPath(path);
+    if (prev?.[4] !== time) row.modified.data = date(time);
+    if (prev?.[2] !== kind || prev?.[3] !== size)
+      row.size.data = kind === "folder" ? "—" : bytes(size);
     row.value = r;
   }
   if (el.parentNode !== space) space.append(el);

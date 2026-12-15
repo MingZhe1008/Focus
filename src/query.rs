@@ -1,5 +1,5 @@
 //! Compile once per edit. A space means AND, a vertical bar separates alternatives.
-use crate::index::{Bucket, Item};
+use crate::index::{Bucket, ItemRef};
 use regex::{Regex, RegexBuilder};
 use serde::Deserialize;
 use std::cmp::Ordering;
@@ -51,8 +51,8 @@ impl Exclusions {
             && !self.suffixes.is_empty()
             && path.split('\\').any(|part| self.matches_name(part))
     }
-    pub fn hides_item(&self, item: &Item) -> bool {
-        (self.folders || !item.folder) && self.matches_name(&item.name)
+    pub fn hides_item(&self, item: &ItemRef<'_>) -> bool {
+        (self.folders || !item.folder) && self.matches_name(item.name)
     }
 }
 
@@ -185,7 +185,7 @@ impl Matcher {
         }
         Ok(Self { groups })
     }
-    pub fn check(&self, b: &Bucket, f: &Item, full: &mut String) -> bool {
+    pub fn check(&self, b: &Bucket, f: &ItemRef<'_>, full: &mut String) -> bool {
         full.clear();
         self.groups.is_empty()
             || self.groups.iter().any(|g| {
@@ -194,7 +194,7 @@ impl Matcher {
                         Rule::Ascii(needle, path, py) => {
                             if *path && full.is_empty() {
                                 full.push_str(&b.path);
-                                full.push_str(&f.name)
+                                full.push_str(f.name)
                             }
                             let matches = |s: &str| {
                                 s.as_bytes().windows(needle.len()).any(|w| {
@@ -202,15 +202,15 @@ impl Matcher {
                                         && w.eq_ignore_ascii_case(needle.as_bytes())
                                 })
                             };
-                            matches(if *path { full.as_str() } else { &f.name })
+                            matches(if *path { full.as_str() } else { f.name })
                                 || (*py && f.phonetic.as_ref().is_some_and(|s| matches(s)))
                         }
                         Rule::Name(re, path, py) => {
                             if *path && full.is_empty() {
                                 full.push_str(&b.path);
-                                full.push_str(&f.name)
+                                full.push_str(f.name)
                             }
-                            re.is_match(if *path { full.as_str() } else { &f.name })
+                            re.is_match(if *path { full.as_str() } else { f.name })
                                 || (*py && f.phonetic.as_ref().is_some_and(|p| re.is_match(p)))
                         }
                         Rule::Folder(v) => *v == f.folder,
@@ -253,16 +253,17 @@ mod tests {
         let b = Bucket {
             stamp: 0,
             path: r"D:\Team Files\".into(),
-            items: vec![],
+            items: Default::default(),
         };
-        let f = Item::new("年度报告 2026.PDF".into(), false, 2 << 20, 0);
+        let f = crate::index::Item::new("年度报告 2026.PDF".into(), false, 2 << 20, 0);
+        let items = crate::index::Items::from(vec![f]);
         Matcher::compile(&Query {
             text: text.into(),
             pinyin: true,
             ..Default::default()
         })
         .unwrap()
-        .check(&b, &f, &mut String::new())
+        .check(&b, &items.get(0), &mut String::new())
     }
     #[test]
     fn windows_paths() {

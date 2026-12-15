@@ -1,5 +1,7 @@
 //! Immutable directory snapshots. Search never waits on directory I/O.
 use crate::query::category;
+pub(crate) use crate::records::freeze_catalog;
+pub use crate::records::{ItemRef, Items};
 use pinyin::ToPinyin;
 use std::{
     collections::{BTreeMap, BTreeSet, HashSet, VecDeque},
@@ -71,10 +73,10 @@ impl Item {
 }
 pub struct Bucket {
     pub stamp: u64,
-    pub path: String,
-    pub items: Vec<Item>,
+    pub path: Arc<str>,
+    pub items: Items,
 }
-type Map = BTreeMap<String, Arc<Bucket>>;
+type Map = BTreeMap<Arc<str>, Arc<Bucket>>;
 #[derive(Default)]
 pub struct Catalog {
     pub dirs: Map,
@@ -128,7 +130,10 @@ impl Catalog {
     pub(crate) fn forget(&mut self, prefix: &str) {
         let keys: Vec<_> = self
             .dirs
-            .range(prefix.to_owned()..)
+            .range::<str, _>((
+                std::ops::Bound::Included(prefix),
+                std::ops::Bound::Unbounded,
+            ))
             .map(|x| x.0)
             .take_while(|k| k.starts_with(prefix))
             .cloned()
@@ -163,7 +168,7 @@ fn read(dir: &Path, hidden: &Path) -> io::Result<(Bucket, Vec<PathBuf>)> {
         return Err(io::Error::new(io::ErrorKind::InvalidInput, "reparse point"));
     }
     let mut next = Vec::new();
-    let mut items = Vec::new();
+    let mut items = Items::default();
     for entry in fs::read_dir(dir)?.flatten() {
         let Ok(meta) = entry.metadata() else { continue };
         // Filter before enqueueing subdirectories or constructing search keys.
@@ -197,7 +202,7 @@ fn read(dir: &Path, hidden: &Path) -> io::Result<(Bucket, Vec<PathBuf>)> {
     Ok((
         Bucket {
             stamp: metadata.last_write_time(),
-            path: key(dir),
+            path: key(dir).into(),
             items,
         },
         next,
@@ -333,7 +338,7 @@ fn refresh(shared: &Shared, dir: PathBuf, hidden: &Path) {
     let mut todo = vec![dir];
     while let Some(p) = todo.pop() {
         let k = key(&p);
-        let prior = shared.read().unwrap().dirs.get(&k).cloned();
+        let prior = shared.read().unwrap().dirs.get(k.as_str()).cloned();
         let Ok((b, children)) = read(&p, hidden) else {
             shared.write().unwrap().forget(&k);
             continue;
@@ -349,7 +354,7 @@ fn refresh(shared: &Shared, dir: PathBuf, hidden: &Path) {
             }
         }
         for child in children {
-            if !state.dirs.contains_key(&key(&child)) {
+            if !state.dirs.contains_key(key(&child).as_str()) {
                 todo.push(child)
             }
         }
@@ -377,7 +382,8 @@ fn inspect_batch(
     let started = Instant::now();
     let done = entries.len() < limit;
     for b in entries {
-        cursor.clone_from(&b.path);
+        cursor.clear();
+        cursor.push_str(&b.path);
         if !db
             .read()
             .unwrap()
@@ -387,7 +393,7 @@ fn inspect_batch(
         {
             continue;
         }
-        let dir = Path::new(&b.path);
+        let dir = Path::new(b.path.as_ref());
         let unchanged = !audit
             && fs::symlink_metadata(dir).is_ok_and(|meta| {
                 meta.is_dir()
@@ -420,6 +426,13 @@ fn checkpoint(store: &mut crate::cache::Store, db: &Shared, roots: &[PathBuf]) -
 
 pub fn start(roots: Vec<PathBuf>, hidden: PathBuf) -> (Shared, Sender<Event>) {
     let mut store = crate::cache::Store::new(&hidden);
+    // All profiles share the private scratch directory. Never feed temporary
+    // mappings back into the index if the user scans an ancestor of it.
+    let app_data = hidden
+        .parent()
+        .filter(|p| p.ends_with("FocusSearch"))
+        .unwrap_or(&hidden)
+        .to_owned();
     let legacy = [hidden.join("index-v2.dat"), hidden.join("index-v1.dat")];
     let restoring = store.exists() || legacy.iter().any(|p| p.is_file());
     let shared = Arc::new(RwLock::new(Catalog {
@@ -430,7 +443,7 @@ pub fn start(roots: Vec<PathBuf>, hidden: PathBuf) -> (Shared, Sender<Event>) {
     let (tx, rx) = mpsc::channel();
     // Queue notifications even while the snapshot is loading.
     for root in roots.clone() {
-        let (tx, hidden) = (tx.clone(), hidden.clone());
+        let (tx, hidden) = (tx.clone(), app_data.clone());
         thread::spawn(move || {
             if watch(root.clone(), tx.clone(), hidden).is_err() {
                 let _ = tx.send(Event::WatchFailed(root.display().to_string()));
@@ -438,6 +451,8 @@ pub fn start(roots: Vec<PathBuf>, hidden: PathBuf) -> (Shared, Sender<Event>) {
         });
     }
     let db = shared.clone();
+    let bookmark = hidden.join("index-v3.cursor");
+    let hidden = app_data;
     thread::spawn(move || {
         let mut full = true;
         let mut checking = false;
@@ -448,7 +463,7 @@ pub fn start(roots: Vec<PathBuf>, hidden: PathBuf) -> (Shared, Sender<Event>) {
             checking = true;
             full = false;
             for root in &roots {
-                if !db.read().unwrap().dirs.contains_key(&key(root)) {
+                if !db.read().unwrap().dirs.contains_key(key(root).as_str()) {
                     refresh(&db, root.clone(), &hidden)
                 }
             }
@@ -468,7 +483,6 @@ pub fn start(roots: Vec<PathBuf>, hidden: PathBuf) -> (Shared, Sender<Event>) {
         // The parent directory's timestamp may survive an in-place edit to
         // an existing file while Focus was closed. Independently rotate a
         // small, resumable metadata audit. No whole-tree walk at each launch.
-        let bookmark = hidden.join("index-v3.cursor");
         let mut audit_cursor = fs::metadata(&bookmark)
             .ok()
             .filter(|m| m.len() <= 131072)
@@ -524,7 +538,7 @@ pub fn start(roots: Vec<PathBuf>, hidden: PathBuf) -> (Shared, Sender<Event>) {
             if pending_since.is_some_and(|since| since.elapsed() >= Duration::from_millis(300)) {
                 pending_since = None;
                 for p in dirty.drain() {
-                    if db.read().unwrap().dirs.contains_key(&key(&p)) {
+                    if db.read().unwrap().dirs.contains_key(key(&p).as_str()) {
                         refresh(&db, p, &hidden)
                     }
                 }
@@ -619,11 +633,11 @@ mod tests {
             .read()
             .unwrap()
             .dirs
-            .get(&key(&a))
+            .get(key(&a).as_str())
             .unwrap()
             .items
             .iter()
-            .any(|item| &*item.name == "test.txt" && item.size == 7));
+            .any(|item| item.name == "test.txt" && item.size == 7));
         assert!(store.current(&db));
         fs::remove_file(extra).unwrap();
         fs::remove_dir(new_folder).unwrap();
@@ -659,7 +673,10 @@ mod tests {
         refresh(&db, files.clone(), &hidden);
         let state = db.read().unwrap();
         assert_eq!(state.count, 2);
-        assert!(state.dirs.contains_key(&key(&dest)) && !state.dirs.contains_key(&key(&sub)));
+        assert!(
+            state.dirs.contains_key(key(&dest).as_str())
+                && !state.dirs.contains_key(key(&sub).as_str())
+        );
         drop(state);
         fs::remove_file(dest.join("报告.pdf")).unwrap();
         fs::remove_dir(dest).unwrap();

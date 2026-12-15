@@ -101,8 +101,11 @@ def test(setup, app):
             try:
                 temp.cleanup()
                 break
-            except PermissionError:
-                if attempt == 24:
+            except OSError as exc:
+                # WebView2 can also create a final profile entry between
+                # enumeration and rmdir (ERROR_DIR_NOT_EMPTY).
+                if attempt == 24 or (not isinstance(exc, PermissionError)
+                                     and getattr(exc, "winerror", None) != 145):
                     raise
                 time.sleep(.25)
 

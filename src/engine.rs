@@ -5,6 +5,7 @@ use crate::{
 use serde_json::{json, Value};
 use std::{
     collections::BTreeSet,
+    io::Write,
     sync::{
         mpsc::{self, RecvTimeoutError, Sender},
         Arc,
@@ -24,16 +25,40 @@ pub enum Reply {
     Page(String),
     Action(String, String),
 }
-#[derive(serde::Serialize)]
-struct Page<'a> {
-    #[serde(rename = "type")]
-    kind: &'static str,
-    id: u64,
-    rev: u64,
-    count: usize,
-    start: usize,
-    reset: bool,
-    rows: Vec<(&'a str, &'a str, &'static str, u64, u64)>,
+// Store pre-escaped tuples for the newest rows in each immutable snapshot.
+// These rows are shared by every query. A bounded contiguous buffer avoids
+// faulting random directory pages for the first screen of broad searches.
+#[derive(Default)]
+pub(crate) struct RecentRows {
+    by_row: std::collections::HashMap<(u32, u32), (u32, u32)>,
+    json: Vec<u8>,
+}
+fn write_row(out: &mut Vec<u8>, b: &Bucket, i: u32) {
+    let f = b.items.get(i as usize);
+    serde_json::to_writer(out, &(f.name, b.path.as_ref(), f.kind, f.size, f.time)).unwrap();
+}
+impl RecentRows {
+    pub(crate) fn build(dirs: &[Arc<Bucket>], order: &[(u32, u32)]) -> Arc<Self> {
+        let mut recent = Self::default();
+        let n = order.len().min(32768);
+        recent.by_row.reserve(n);
+        recent.json.reserve(n * 110);
+        for &(d, i) in &order[..n] {
+            let start = recent.json.len();
+            if start >= 4 * 1024 * 1024 {
+                break;
+            }
+            write_row(&mut recent.json, &dirs[d as usize], i);
+            recent
+                .by_row
+                .insert((d, i), (start as u32, recent.json.len() as u32));
+        }
+        Arc::new(recent)
+    }
+    fn get(&self, row: (u32, u32)) -> Option<&[u8]> {
+        let &(a, b) = self.by_row.get(&row)?;
+        Some(&self.json[a as usize..b as usize])
+    }
 }
 
 #[derive(Default)]
@@ -67,10 +92,13 @@ impl Results {
                 if !state.changes.is_empty() {
                     let v = Arc::make_mut(&mut dirs);
                     for key in &state.changes {
-                        if let Ok(d) = s.dirs.binary_search_by(|b| b.path.cmp(key)) {
+                        if let Ok(d) = s
+                            .dirs
+                            .binary_search_by(|b| b.path.as_ref().cmp(key.as_str()))
+                        {
                             replaced.insert(d);
                         }
-                        if let Some(b) = state.dirs.get(key) {
+                        if let Some(b) = state.dirs.get(key.as_str()) {
                             v.push(b.clone())
                         }
                     }
@@ -108,9 +136,9 @@ impl Results {
             !replaced.contains(&i)
                 && !q.exclude.hides_dir(&b.path)
                 && (q.drive.is_empty() || b.path.starts_with(&q.drive))
-                && (q.mode != "stars" || starred_dirs.contains(b.path.as_str()))
+                && (q.mode != "stars" || starred_dirs.contains(b.path.as_ref()))
         };
-        let mut process = |i: usize, j: usize, b: &Bucket, f: &crate::index::Item| {
+        let mut process = |i: usize, j: usize, b: &Bucket, f: &crate::index::ItemRef<'_>| {
             let include = match q.mode.as_str() {
                 "" | "all" => true,
                 "recent" => f.time >= since,
@@ -127,7 +155,7 @@ impl Results {
                 let (d, j) = s.order[id as usize];
                 let b = &dirs[d as usize];
                 if valid_dir(d as usize, b) {
-                    process(d as usize, j as usize, b, &b.items[j as usize])
+                    process(d as usize, j as usize, b, &b.items.get(j as usize))
                 }
             }
             first = s.dirs.len()
@@ -137,7 +165,7 @@ impl Results {
                 continue;
             }
             for (j, f) in b.items.iter().enumerate() {
-                process(i, j, b, f)
+                process(i, j, b, &f)
             }
         }
         Ok(Self {
@@ -175,8 +203,8 @@ impl Results {
         let dirs = &self.dirs;
         let cmp = |&(u, v): &(u32, u32), &(x, y): &(u32, u32)| {
             let (a, b) = (
-                &dirs[u as usize].items[v as usize],
-                &dirs[x as usize].items[y as usize],
+                &dirs[u as usize].items.get(v as usize),
+                &dirs[x as usize].items.get(y as usize),
             );
             let ord = match self.sort.as_str() {
                 "name" => a.name.cmp(&b.name),
@@ -208,61 +236,54 @@ impl Results {
         if let Some(view) = &self.view {
             let (u, v) = view.fetch(index, 1).1.first().copied()?;
             let b = view.dir(u);
-            return Some(format!("{}{}", b.path, b.items[v as usize].name));
+            return Some(format!("{}{}", b.path, b.items.get(v as usize).name));
         }
         self.rows.get(index).map(|&(u, v)| {
             let b = &self.dirs[u as usize];
-            format!("{}{}", b.path, b.items[v as usize].name)
+            format!("{}{}", b.path, b.items.get(v as usize).name)
         })
     }
     fn page(&mut self, start: usize, replace: bool) -> Reply {
-        if let Some(view) = &self.view {
-            let mut start = start / 160 * 160;
+        let mut start = start / 160 * 160;
+        let (count, hits) = if let Some(view) = &self.view {
             let (count, mut hits) = view.fetch(start, 160);
             if start > 0 && start >= count {
                 start = count.saturating_sub(1) / 160 * 160;
                 hits = view.fetch(start, 160).1;
             }
-            let rows = hits
-                .into_iter()
-                .map(|(u, v)| {
-                    let b = view.dir(u);
-                    let f = &b.items[v as usize];
-                    (f.name.as_ref(), b.path.as_str(), f.kind, f.size, f.time)
-                })
-                .collect();
-            let page = Page {
-                kind: "page",
-                id: self.id,
-                rev: self.rev,
-                count,
-                start,
-                rows,
-                reset: replace,
-            };
-            return Reply::Page(serde_json::to_string(&page).unwrap());
-        }
-        let start = (start / 160 * 160).min(self.rows.len().saturating_sub(1) / 160 * 160);
-        self.prepare(start);
-        let rows = self.rows[start..]
-            .iter()
-            .take(160)
-            .map(|&(u, v)| {
-                let b = &self.dirs[u as usize];
-                let f = &b.items[v as usize];
-                (f.name.as_ref(), b.path.as_str(), f.kind, f.size, f.time)
-            })
-            .collect();
-        let page = Page {
-            kind: "page",
-            id: self.id,
-            rev: self.rev,
-            count: self.rows.len(),
-            start,
-            rows,
-            reset: replace,
+            (count, hits)
+        } else {
+            start = start.min(self.rows.len().saturating_sub(1) / 160 * 160);
+            self.prepare(start);
+            (
+                self.rows.len(),
+                self.rows[start..self.rows.len().min(start + 160)].to_vec(),
+            )
         };
-        Reply::Page(serde_json::to_string(&page).unwrap())
+        // All variable strings go through serde_json, including cached tuples.
+        let mut out = Vec::with_capacity(128 + hits.len() * 144);
+        write!(
+            &mut out,
+            r#"{{"type":"page","id":{},"rev":{},"count":{},"start":{},"reset":{},"rows":["#,
+            self.id, self.rev, count, start, replace
+        )
+        .unwrap();
+        for (pos, &(d, i)) in hits.iter().enumerate() {
+            if pos != 0 {
+                out.push(b',');
+            }
+            if let Some(view) = &self.view {
+                if let Some(bytes) = view.recent.get((d, i)) {
+                    out.extend_from_slice(bytes);
+                } else {
+                    write_row(&mut out, view.dir(d), i)
+                }
+            } else {
+                write_row(&mut out, &self.dirs[d as usize], i)
+            }
+        }
+        out.extend_from_slice(b"]}");
+        Reply::Page(String::from_utf8(out).unwrap())
     }
 }
 
@@ -384,10 +405,10 @@ mod tests {
                 })
                 .collect();
             state.dirs.insert(
-                path.clone(),
+                path.clone().into(),
                 Arc::new(Bucket {
                     stamp: 0,
-                    path,
+                    path: path.into(),
                     items,
                 }),
             );
@@ -409,7 +430,7 @@ mod tests {
             }
             for (i, &(d, f)) in r.rows.iter().enumerate() {
                 assert_eq!(
-                    r.dirs[d as usize].items[f as usize].size,
+                    r.dirs[d as usize].items.get(f as usize).size,
                     if desc { 10099 - i as u64 } else { i as u64 }
                 );
             }
@@ -470,8 +491,8 @@ mod parity {
         }
         Bucket {
             stamp: 0,
-            path: name.to_owned(),
-            items,
+            path: name.into(),
+            items: items.into(),
         }
     }
     fn create() -> Shared {

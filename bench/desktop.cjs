@@ -1,8 +1,8 @@
-// Usage: node bench/desktop.cjs <efu> <folder with compare.py summary.json> [--paced]
+// Usage: node bench/desktop.cjs <efu> <folder with compare.py or memory_speed.py results> [--paced] [--memory]
 // This optional Focus-only measurement needs Playwright and Windows WebView2.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
-const { spawn } = require("node:child_process");
+const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -10,10 +10,16 @@ const { setTimeout: delay } = require("node:timers/promises");
 
 const file = path.resolve(process.argv[2]);
 const out = path.resolve(process.argv[3]);
-const target = path.resolve(__dirname, "..", "dist", "Focus.exe");
+const target = path.resolve(process.env.FOCUS_DESKTOP_EXE || path.join(__dirname, "..", "dist", "Focus.exe"));
 const gap = process.argv.includes("--paced") ? 60 : 0;
 const label = gap ? "desktop-paced" : "desktop";
 const summary = JSON.parse(fs.readFileSync(path.join(out, "summary.json"), "utf8"));
+if (!summary.queries) {
+  summary.queries = JSON.parse(execFileSync(process.env.PYTHON || "python",
+    ["-B", path.join(__dirname, "desktop_memory.py"), "--queries", path.join(out, "samples.csv")],
+    { windowsHide: true, encoding: "utf8" }));
+  assert.equal(summary.queries.length, summary.cases);
+}
 function findPort(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -92,6 +98,13 @@ async function run() {
       p95: durations[Math.ceil(n * 0.95) - 1],
       description: "Focus 单端。按用例顺序触发 input 事件，从提交查询到首屏 DOM 更新，使用页脚计时（毫秒，保留一位小数）。不含物理按键、输入法和显示器刷新。逐次核对命中总数。"
     };
+    if (process.argv.includes("--memory")) {
+      await delay(1000);
+      data.version = await page.evaluate(() => version);
+      data.memory = JSON.parse(execFileSync(process.env.PYTHON || "python",
+        ["-B", path.join(__dirname, "desktop_memory.py"), String(app.pid)],
+        { windowsHide: true, encoding: "utf8" }));
+    }
     console.log(data);
     fs.writeFileSync(path.join(out, label + ".json"), JSON.stringify({ ...data, rows }, null, 2));
     const sample = summary.queries.find(q => q.query === "报告") || summary.queries.find(q => q.query === "windows");

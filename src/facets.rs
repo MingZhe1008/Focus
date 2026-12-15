@@ -4,6 +4,7 @@ use crate::{
     index::Bucket,
     query::{Exclusions, Query},
     ranked::{literal, Ranked},
+    storage::{Array, Builder},
 };
 use std::{
     cmp::Reverse,
@@ -11,7 +12,8 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-type List = Arc<Vec<u32>>;
+type List = Arc<Array<u32>>;
+
 #[derive(Default)]
 pub struct Facets {
     kinds: HashMap<&'static str, List>,
@@ -31,33 +33,73 @@ fn valid_ext(ext: &str) -> bool {
 
 impl Facets {
     pub fn new(dirs: &[Arc<Bucket>], order: &[(u32, u32)]) -> Self {
-        let mut out = Self::default();
+        // Build with plain vectors. Wrapping each stream only once avoids
+        // several atomic ownership checks per indexed file.
+        let mut kinds = HashMap::<_, Vec<u32>>::new();
+        let mut drives = HashMap::<_, Vec<u32>>::new();
+        let mut suffixes = HashMap::<String, [Vec<u32>; 2]>::new();
         for (id, &(d, i)) in order.iter().enumerate() {
             let b = &dirs[d as usize];
-            let f = &b.items[i as usize];
+            let f = b.items.get(i as usize);
             let id = id as u32;
-            Arc::get_mut(out.kinds.entry(f.kind).or_default())
-                .unwrap()
-                .push(id);
+            kinds.entry(f.kind).or_default().push(id);
             if let Some(drive) = b.path.get(..3).filter(|s| s.ends_with(":\\")) {
-                if !out.drives.contains_key(drive) {
-                    out.drives.insert(drive.to_owned(), List::default());
-                }
-                Arc::get_mut(out.drives.get_mut(drive).unwrap())
-                    .unwrap()
-                    .push(id);
+                drives.entry(drive).or_default().push(id);
             }
             let ext = f.ext();
             if valid_ext(ext) {
-                let pair = if let Some(pair) = out.suffixes.get_mut(ext) {
+                let pair = if let Some(pair) = suffixes.get_mut(ext) {
                     pair
                 } else {
-                    out.suffixes.entry(ext.to_ascii_lowercase()).or_default()
+                    suffixes.entry(ext.to_ascii_lowercase()).or_default()
                 };
-                Arc::get_mut(&mut pair[f.folder as usize]).unwrap().push(id)
+                pair[f.folder as usize].push(id);
             }
         }
-        out
+        let empty = Arc::new(Array::default());
+        let wrap = |v: Vec<u32>| {
+            if v.is_empty() {
+                empty.clone()
+            } else {
+                Arc::new(Array::owned(v))
+            }
+        };
+        Self {
+            kinds: kinds.into_iter().map(|(kind, v)| (kind, wrap(v))).collect(),
+            drives: drives
+                .into_iter()
+                .map(|(drive, v)| (drive.to_owned(), wrap(v)))
+                .collect(),
+            suffixes: suffixes
+                .into_iter()
+                .map(|(ext, pair)| (ext, pair.map(wrap)))
+                .collect(),
+            ..Default::default()
+        }
+    }
+    pub(crate) fn freeze(&mut self) {
+        // All large, immutable ID streams share a single backing file. Keep
+        // small or empty lists cheap and leave the originals intact on failure.
+        let mut builder = Builder::default();
+        let mut spans = Vec::new();
+        for list in self
+            .kinds
+            .values_mut()
+            .chain(self.drives.values_mut())
+            .chain(self.suffixes.values_mut().flatten())
+        {
+            if list.len() >= 4096 {
+                let span = builder.push(&list[..]);
+                spans.push((list, span));
+            }
+        }
+        if !spans.is_empty() {
+            if let Some(map) = builder.finish() {
+                for (list, span) in spans {
+                    *list = Arc::new(Array::mapped(map.clone(), span));
+                }
+            }
+        }
     }
     pub fn memory_bytes(&self) -> usize {
         self.kinds
@@ -107,22 +149,22 @@ impl Facets {
             for (i, &(d, j)) in base.order.iter().enumerate() {
                 hidden[i] |= (rules.folders && dirs[d as usize])
                     || (!other.suffixes.is_empty()
-                        && other.hides_item(&base.dirs[d as usize].items[j as usize]));
+                        && other.hides_item(&base.dirs[d as usize].items.get(j as usize)));
             }
         }
-        let ids: List = Arc::new(
+        let ids: List = Arc::new(Array::owned(
             hidden
                 .iter()
                 .enumerate()
                 .filter_map(|(i, &v)| v.then_some(i as u32))
                 .collect(),
-        );
+        ));
         *cache = Some((rules.clone(), ids.clone()));
         ids
     }
-    fn term(&self, word: &str, py: bool) -> Option<Plan> {
+    fn term(&self, base: &Arc<Ranked>, word: &str, py: bool) -> Option<Plan> {
         if literal(word) {
-            return Some(Plan::Text(word.to_owned(), py));
+            return Some(Plan::Text(base.clone(), word.to_owned(), py));
         }
         let lower = word.to_ascii_lowercase();
         match lower.as_str() {
@@ -151,6 +193,7 @@ impl Facets {
                     .get(suffix)
                     .into_iter()
                     .flatten()
+                    .filter(|ids| !ids.is_empty())
                     .cloned()
                     .collect(),
             ));
@@ -174,16 +217,30 @@ impl Facets {
 }
 
 pub enum Plan {
-    Text(String, bool),
+    All,
+    Text(Arc<Ranked>, String, bool),
     Lists(Vec<List>),
     Combined(Vec<u32>),
     Except(List),
+    Difference(Box<Plan>, Vec<u32>),
 }
 
 impl Plan {
-    pub fn compile(base: &Ranked, q: &Query) -> Option<Self> {
+    pub fn compile(base: &Arc<Ranked>, q: &Query) -> Option<Self> {
         if q.path || q.case || q.regex || q.text.contains(['|', '"']) {
             return None;
+        }
+        if q.drive.is_empty()
+            && (q.mode.is_empty() || q.mode == "all")
+            && q.exclude.suffixes.is_empty()
+        {
+            let word = q.text.trim();
+            if word.is_empty() {
+                return Some(Self::All);
+            }
+            if !word.starts_with('!') && !word.contains(char::is_whitespace) {
+                return base.facets.term(base, word, q.pinyin);
+            }
         }
         let mut conditions = Vec::new();
         let facets = &base.facets;
@@ -216,9 +273,9 @@ impl Plan {
                 return None;
             }
             if has_seed && w.eq_ignore_ascii_case("file:") {
-                conditions.push((w == word, facets.term("folder:", false)?))
+                conditions.push((w == word, facets.term(base, "folder:", false)?))
             } else {
-                conditions.push((w != word, facets.term(w, q.pinyin)?))
+                conditions.push((w != word, facets.term(base, w, q.pinyin)?))
             }
         }
         if !q.exclude.suffixes.is_empty() {
@@ -231,42 +288,64 @@ impl Plan {
             }
         }
         if conditions.is_empty() {
-            return Some(Self::Text(String::new(), false));
+            return Some(Self::All);
         }
         if conditions.len() == 1 && !conditions[0].0 {
             return Some(conditions.pop().unwrap().1);
         }
-        if conditions.iter().all(|(negative, _)| *negative) {
-            return None;
+        // Seed with the shortest positive posting. Subsequent filters shrink
+        // the same buffer, even when a negative term matches millions of rows.
+        let seed = conditions
+            .iter()
+            .enumerate()
+            .filter(|(_, (negative, _))| !negative)
+            .min_by_key(|(_, (_, plan))| match plan {
+                Self::Text(_, word, py) => base.terms.estimate(word, *py),
+                Self::Lists(lists) => lists.iter().map(|list| list.len()).sum(),
+                _ => unreachable!(),
+            })?
+            .0;
+        let first = conditions.swap_remove(seed).1;
+        // For a broad term with an exact posting and a short exclusion list,
+        // intersect the exclusions only. A common prefix need not allocate
+        // millions of IDs just to display one page with .git filtered out.
+        if let (Self::Text(_, text, py), [(true, Self::Lists(lists))]) =
+            (&first, conditions.as_slice())
+        {
+            if let [list] = lists.as_slice() {
+                if base
+                    .terms
+                    .exact_count(text, *py)
+                    .is_some_and(|n| list.len() < n / 2)
+                {
+                    let mut hidden = list.to_vec();
+                    base.terms
+                        .retain(&base.dirs, &base.order, text, *py, false, &mut hidden);
+                    return Some(if hidden.is_empty() {
+                        first
+                    } else {
+                        Self::Difference(Box::new(first), hidden)
+                    });
+                }
+            }
         }
-        // The same ID order permits a single linear pass, even for NOT filters.
-        conditions.sort_by_key(|(negative, plan)| (*negative, matches!(plan, Self::Lists(_))));
-        let mut it = conditions.into_iter();
-        let mut rows = it.next()?.1.fetch(base, 0, usize::MAX).1;
-        for (negative, plan) in it {
+        let mut rows = first.fetch(base.order.len(), 0, usize::MAX).1;
+        for (negative, plan) in conditions {
             if rows.is_empty() {
                 break;
             }
-            if let Self::Lists(ref lists) = plan {
-                if lists.len() <= 16
-                    && rows.len() < lists.iter().map(|list| list.len()).sum::<usize>() / 8
-                {
-                    rows.retain(|id| lists.iter().any(|l| l.binary_search(id).is_ok()) != negative);
-                    continue;
+            match plan {
+                Self::Text(_, text, py) => {
+                    base.terms
+                        .retain(&base.dirs, &base.order, &text, py, negative, &mut rows);
                 }
+                Self::Lists(lists) => retain_lists(&mut rows, &lists, negative),
+                _ => unreachable!(),
             }
-            let rhs = plan.fetch(base, 0, usize::MAX).1;
-            let mut i = 0;
-            rows.retain(|&id| {
-                while i < rhs.len() && rhs[i] < id {
-                    i += 1
-                }
-                (rhs.get(i) == Some(&id)) != negative
-            })
         }
         Some(Self::Combined(rows))
     }
-    pub fn fetch(&self, base: &Ranked, offset: usize, limit: usize) -> (usize, Vec<u32>) {
+    pub fn fetch(&self, total: usize, offset: usize, limit: usize) -> (usize, Vec<u32>) {
         let slice = |ids: &[u32]| {
             (
                 ids.len(),
@@ -274,15 +353,41 @@ impl Plan {
             )
         };
         match self {
-            Self::Text(text, py) => {
+            Self::All => {
+                let end = offset.saturating_add(limit).min(total);
+                (total, (offset.min(end) as u32..end as u32).collect())
+            }
+            Self::Text(base, text, py) => {
                 base.terms
                     .search_page(&base.dirs, &base.order, text, *py, offset, limit)
+            }
+            Self::Difference(positive, hidden) => {
+                // Every hidden ID is in the positive stream. Hidden rows
+                // before the raw offset must be compensated for too.
+                let page = |extra| {
+                    let (count, mut ids) =
+                        positive.fetch(total, offset, limit.saturating_add(extra));
+                    let before = ids
+                        .first()
+                        .map_or(0, |first| hidden.partition_point(|id| id < first));
+                    let mut skip = hidden[before..].iter().copied().peekable();
+                    ids.retain(|&id| skip.next_if_eq(&id).is_none());
+                    ids.drain(..before.min(ids.len()));
+                    ids.truncate(limit);
+                    (count - hidden.len(), ids)
+                };
+                let (count, ids) = page(hidden.len().min(limit));
+                if ids.len() < count.saturating_sub(offset).min(limit) {
+                    page(hidden.len())
+                } else {
+                    (count, ids)
+                }
             }
             Self::Except(hidden) => {
                 // hidden[i] - i is the number of visible rows preceding that
                 // entry. Seek straight to the requested page, even for an
                 // empty search over millions of rows.
-                let count = base.order.len() - hidden.len();
+                let count = total - hidden.len();
                 let offset = offset.min(count);
                 let (mut lo, mut hi) = (0, hidden.len());
                 while lo < hi {
@@ -294,7 +399,7 @@ impl Plan {
                     }
                 }
                 let mut skip = hidden[lo..].iter().copied().peekable();
-                let rows = ((offset + lo) as u32..base.order.len() as u32)
+                let rows = ((offset + lo) as u32..total as u32)
                     .filter(|id| skip.next_if_eq(id).is_none())
                     .take(limit)
                     .collect();
@@ -302,6 +407,9 @@ impl Plan {
             }
             Self::Combined(ids) => slice(ids),
             Self::Lists(lists) if lists.len() == 1 => slice(&lists[0]),
+            Self::Lists(lists) if lists.len() == 2 => {
+                merge_pair(&lists[0], &lists[1], offset, limit)
+            }
             Self::Lists(lists) => {
                 let count: usize = lists.iter().map(|l| l.len()).sum();
                 let mut heap = BinaryHeap::new();
@@ -324,6 +432,73 @@ impl Plan {
             }
         }
     }
+}
+
+fn retain_lists(rows: &mut Vec<u32>, lists: &[List], negative: bool) {
+    // Keep one monotonic cursor per stream. For sparse candidate sets, use
+    // binary search instead of paging through an entire broad category.
+    if let [list] = lists {
+        let ids = &list[..];
+        if rows.len() < ids.len() / 32 {
+            rows.retain(|id| ids.binary_search(id).is_ok() != negative);
+        } else {
+            let mut i = 0;
+            rows.retain(|&id| {
+                while i < ids.len() && ids[i] < id {
+                    i += 1;
+                }
+                (ids.get(i) == Some(&id)) != negative
+            });
+        }
+    } else {
+        let mut streams: Vec<_> = lists.iter().map(|list| &list[..]).collect();
+        let sparse = rows.len().saturating_mul(32);
+        rows.retain(|&id| {
+            streams.iter_mut().any(|ids| {
+                if ids.len() > sparse {
+                    ids.binary_search(&id).is_ok()
+                } else {
+                    while ids.first().is_some_and(|v| *v < id) {
+                        *ids = &ids[1..];
+                    }
+                    ids.first() == Some(&id)
+                }
+            }) != negative
+        });
+    }
+}
+
+// Lists of different extensions are disjoint and sorted by the same row ID.
+// Seek to the merged rank in logarithmic time, then merge only the requested page.
+fn merge_pair(a: &[u32], b: &[u32], offset: usize, limit: usize) -> (usize, Vec<u32>) {
+    let count = a.len() + b.len();
+    let skip = offset.min(count);
+    let mut lo = skip.saturating_sub(b.len());
+    let mut hi = skip.min(a.len());
+    while lo < hi {
+        let mid = (lo + hi) / 2;
+        if a[mid] < b[skip - mid - 1] {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    let mut out = Vec::with_capacity(limit.min(count - skip));
+    let (mut i, mut j) = (lo, skip - lo);
+    while out.len() < limit && i < a.len() && j < b.len() {
+        if a[i] < b[j] {
+            out.push(a[i]);
+            i += 1;
+        } else {
+            out.push(b[j]);
+            j += 1;
+        }
+    }
+    if out.len() < limit {
+        let rest = if i < a.len() { &a[i..] } else { &b[j..] };
+        out.extend_from_slice(&rest[..rest.len().min(limit - out.len())]);
+    }
+    (count, out)
 }
 
 impl Facets {
@@ -363,7 +538,7 @@ impl Facets {
                 check((id as usize) < count && v.last().is_none_or(|prev| *prev < id))?;
                 v.push(id);
             }
-            Ok(Arc::new(v))
+            Ok(Arc::new(Array::owned(v)))
         }
         let mut out = Self::default();
         for _ in 0..r.count(16, 5)? {
@@ -386,5 +561,69 @@ impl Facets {
             )?;
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn disjoint_postings_seek_and_filter() {
+        for divisor in [1, 2, 5, 1999] {
+            let (a, b): (Vec<u32>, Vec<u32>) = (0..1507).partition(|id| id % divisor == 0);
+            let lists = [Arc::new(Array::owned(a)), Arc::new(Array::owned(b))];
+            for start in [0, 1, 159, 160, 161, 1453, 1506, 1507, 2000] {
+                for limit in [0, 1, 160, usize::MAX] {
+                    let expected = (0..1507).skip(start).take(limit).collect::<Vec<_>>();
+                    assert_eq!(
+                        merge_pair(&lists[0], &lists[1], start, limit),
+                        (1507, expected)
+                    );
+                }
+            }
+            for step in [1, 57, 99] {
+                let candidate: Vec<_> = (0..1600).step_by(step).collect();
+                for n in 0..=2 {
+                    for negative in [false, true] {
+                        let mut rows = candidate.clone();
+                        retain_lists(&mut rows, &lists[..n], negative);
+                        let expected: Vec<_> = candidate
+                            .iter()
+                            .copied()
+                            .filter(|&id| {
+                                (id < 1507 && (n == 2 || (n == 1 && id % divisor == 0))) != negative
+                            })
+                            .collect();
+                        assert_eq!(rows, expected);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn excluded_ids_before_and_inside_result_pages() {
+        let hidden = (0..3000)
+            .filter(|i| *i < 500 || i % 7 == 3)
+            .collect::<Vec<_>>();
+        let kept = (0..3000)
+            .filter(|i| hidden.binary_search(i).is_err())
+            .collect::<Vec<_>>();
+        let plan = Plan::Difference(Box::new(Plan::All), hidden);
+        for offset in [0, 1, 120, 480, 820, 1900, 2700, 3500] {
+            for limit in [0, 1, 160, usize::MAX] {
+                let (count, ids) = plan.fetch(3000, offset, limit);
+                assert_eq!(count, kept.len());
+                assert_eq!(
+                    ids,
+                    kept.iter()
+                        .copied()
+                        .skip(offset)
+                        .take(limit)
+                        .collect::<Vec<_>>()
+                );
+            }
+        }
     }
 }

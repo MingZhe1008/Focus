@@ -4,7 +4,7 @@
 use crate::{
     accelerator::Accelerator,
     facets::Facets,
-    index::{key, Bucket, Catalog, Item, Shared},
+    index::{key, Bucket, Catalog, Items, Shared},
     ranked::Ranked,
 };
 use std::{
@@ -20,7 +20,7 @@ use std::{
 const BLOCK: usize = 1 << 20;
 // 3.1 indexed protected entries without storing the attributes needed to filter them.
 const MAGIC: &[u8; 8] = b"FOCUS3.2";
-const KINDS: &[&str] = &[
+pub(crate) const KINDS: &[&str] = &[
     "folder", "doc", "image", "video", "music", "archive", "app", "code", "other",
 ];
 pub(crate) fn check(ok: bool) -> io::Result<()> {
@@ -99,12 +99,12 @@ impl Output {
         self.text(&b.path)?;
         self.wide(b.stamp)?;
         self.count(b.items.len())?;
-        for f in &b.items {
+        for f in b.items.iter() {
             self.kind(f.kind)?;
             self.wide(f.size)?;
             self.wide(f.time)?;
-            self.text(&f.name)?;
-            self.text(f.phonetic.as_deref().unwrap_or(""))?;
+            self.text(f.name)?;
+            self.text(f.phonetic.unwrap_or(""))?;
         }
         Ok(())
     }
@@ -222,7 +222,7 @@ impl Input {
         let path = self.path(roots)?;
         let stamp = self.wide()?;
         let n = self.count(u32::MAX as usize, 26)?;
-        let mut items = Vec::with_capacity(n.min(65536));
+        let mut items = Items::with_capacity(n.min(65536));
         for _ in 0..n {
             let kind = self.kind()?;
             let size = self.wide()?;
@@ -235,16 +235,13 @@ impl Input {
                     && !name.contains(['\\', '/', ':', '\0']),
             )?;
             let phonetic = self.text(32768)?;
-            items.push(Item {
-                folder: kind == "folder",
-                kind,
-                size,
-                time,
-                name: name.into_boxed_str(),
-                phonetic: (!phonetic.is_empty()).then(|| phonetic.into_boxed_str()),
-            });
+            items.append(&name, &phonetic, kind, size, time);
         }
-        Ok(Bucket { path, stamp, items })
+        Ok(Bucket {
+            path: path.into(),
+            stamp,
+            items,
+        })
     }
 }
 
@@ -301,7 +298,7 @@ impl Store {
         let updates: Vec<_> = s
             .changes
             .iter()
-            .map(|p| (p.clone(), s.dirs.get(p).cloned()))
+            .map(|p| (p.clone(), s.dirs.get(p.as_str()).cloned()))
             .collect();
         drop(s);
         let new = !self.generation.ptr_eq(&Arc::downgrade(&base)) || !self.exists();
@@ -322,7 +319,7 @@ impl Store {
                     w.bucket(b)?;
                 }
                 w.count(base.order.len())?;
-                for &(d, i) in &base.order {
+                for &(d, i) in base.order.iter() {
                     w.word(d)?;
                     w.word(i)?;
                 }
@@ -366,7 +363,7 @@ impl Store {
                 0 => (r.path(roots)?, None),
                 1 => {
                     let b = r.bucket(roots)?;
-                    (b.path.clone(), Some(b))
+                    (b.path.to_string(), Some(b))
                 }
                 _ => return Err(io::ErrorKind::InvalidData.into()),
             };
@@ -376,7 +373,7 @@ impl Store {
         for (p, b) in updates {
             if let Some(b) = b {
                 data.put(b)
-            } else if let Some(old) = data.dirs.remove(&p) {
+            } else if let Some(old) = data.dirs.remove(p.as_str()) {
                 data.changes.insert(p);
                 data.count -= old.items.len();
             }
@@ -416,9 +413,13 @@ impl Store {
             )?;
             order.push((d, i));
         }
-        let facets = Facets::load(&mut r, count)?;
-        let terms = Accelerator::load(&mut r, &dirs, &order)?;
+        let mut facets = Facets::load(&mut r, count)?;
+        facets.freeze();
+        let mut terms = Accelerator::load(&mut r, &dirs, &order)?;
         r.end()?;
+        terms.freeze();
+        let recent = crate::engine::RecentRows::build(&dirs, &order);
+        crate::records::freeze_loaded(&mut dirs);
         let mut data = Catalog {
             count,
             dirs: dirs.iter().map(|b| (b.path.clone(), b.clone())).collect(),
@@ -427,8 +428,10 @@ impl Store {
             ..Default::default()
         };
         let base = Arc::new(Ranked {
+            delta: Default::default(),
+            recent,
             dirs: Arc::new(dirs),
-            order,
+            order: Arc::new(order.into()),
             facets,
             terms,
         });
@@ -491,7 +494,7 @@ mod tests {
                     hits.into_iter()
                         .map(|(d, i)| {
                             let b = view.dir(d);
-                            format!("{}{}", b.path, b.items[i as usize].name)
+                            format!("{}{}", b.path, b.items.get(i as usize).name)
                         })
                         .collect(),
                 ))
@@ -546,11 +549,11 @@ mod tests {
         let mut data = Catalog::default();
         let bucket = |name: &str, n| Bucket {
             stamp: 1234,
-            path: key(&roots[0].join(name)),
+            path: key(&roots[0].join(name)).into(),
             items: (0..n)
                 .map(|i| {
                     let suffix = ["report.txt", "Photo.jpg", "文件夹", "报告.docx"][i % 4];
-                    Item::new(
+                    crate::index::Item::new(
                         format!("entry-{i:05}_{suffix}"),
                         i % 4 == 2,
                         i as u64,
