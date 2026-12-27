@@ -36,7 +36,10 @@ async function checkExclusions(page, reused, search, capture) {
     await page.fill("#suffix-input", "D:\\temp");
     await page.click("#suffix-apply");
     assert(await page.isVisible("#suffix-error"), "Paths must not be treated as suffixes");
+    assert.equal(await page.inputValue("#suffix-input"), "D:\\temp");
+    assert(await page.locator("#suffix-input").evaluate(el => document.activeElement === el));
     await page.fill("#suffix-input", ".git、tmp，.GIT");
+    assert(!await page.isVisible("#suffix-error"), "Correction should clear the error");
     await page.press("#suffix-input", "Enter");
     await page.waitForSelector("#suffix-list button");
     assert.equal(await page.locator("#suffix-list button").count(), 2);
@@ -88,6 +91,87 @@ async function checkExclusions(page, reused, search, capture) {
     await search("draft-sample",0);
     console.log("PASS suffix exclusion via Filters, compound suffix, dot-directory, cancel");
   }
+}
+
+// The search field shares the native drag strip. Verify real pointer and
+// keyboard behavior in the WebView, including recovery from a bad query.
+async function checkToolbar(page) {
+  const input = page.locator("#searchbox input");
+  const initial = page.viewportSize() || await page.evaluate(() => ({width:innerWidth,height:innerHeight}));
+  await input.fill("sample");
+  await input.dblclick({position:{x:18, y:15}});
+  assert.equal(await input.evaluate(e => e.value.slice(e.selectionStart, e.selectionEnd)), "sample");
+  assert.deepEqual(await page.evaluate(() => ({width:innerWidth,height:innerHeight})), initial);
+  await page.click("#filters");
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.key), "path");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#filters").getAttribute("aria-expanded"), "false");
+  assert.equal(await input.inputValue(), "sample");
+  await page.click("#filters");
+  await page.click('#popover [data-key="regex"]');
+  await input.fill("(");
+  await page.waitForSelector("#empty:not([hidden]) button");
+  const error = await page.innerText("#empty");
+  assert.match(error, /正则表达式/);
+  assert.doesNotMatch(error, /regex parse error|unclosed group/);
+  await page.click("#empty button");
+  assert.equal(await input.inputValue(), "(");
+  assert(await input.evaluate(e => e === document.activeElement));
+  // Drive WebView2's IME path. Intermediate pinyin must not replace results
+  // or submit a second search when the same text arrives in the input event.
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await input.selectText();
+    const previousId = await page.evaluate(() => id);
+    for (const text of ["ji", "jidu"]) {
+      await cdp.send("Input.imeSetComposition", {
+        text, selectionStart: text.length, selectionEnd: text.length
+      });
+      assert.equal(await input.inputValue(), text);
+      assert.equal(await page.evaluate(() => id), previousId);
+    }
+    await cdp.send("Input.insertText", {text:"季度报告"});
+    await page.waitForFunction(() => !composing && lastText === "季度报告");
+    assert.equal(await page.evaluate(() => id), previousId + 1);
+    console.log("PASS IME intermediate text ignored and committed text searched once");
+  } finally {
+    await cdp.detach();
+  }
+  await page.waitForFunction(() => !waiting && count === 1);
+  await page.click('#active [data-remove="regex"]');
+  await page.waitForFunction(() => !waiting && count === 1);
+  await page.keyboard.press("F1");
+  await page.click('.tabs [aria-controls="shortcuts"]');
+  assert(await page.isVisible("#shortcuts"));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#modal", {state:"hidden"});
+  await page.keyboard.press("Control+f");
+  assert.equal(await input.inputValue(), "季度报告");
+  // The same virtual row can successively represent different file formats.
+  for (const [term, type] of [["预算表","sheet"],["资料库","folder"],["封面","image"],["季度报告","pdf"]]) {
+    await input.fill(term);
+    await page.waitForFunction(() => !waiting && count === 1);
+    const row = page.locator(".row.selected");
+    assert((await row.locator(".label").textContent()).includes(term));
+    assert(await row.locator(".fileicon.f-" + type).isVisible());
+    if (type !== "folder") assert(await row.locator(".fileicon path").last().getAttribute("d"));
+  }
+  await page.click("#detail");
+  for (const command of ["open","reveal","copy"]) {
+    assert(await page.isVisible('#inspector [data-act="' + command + '"]'));
+  }
+  await page.click("#inspector [data-act=star]");
+  assert(await page.isVisible(".row.selected .markStar"));
+  await page.keyboard.press("Control+2");
+  await page.waitForSelector(".tile.selected .markStar:not([hidden])");
+  await page.keyboard.press("Control+1");
+  await page.click("#inspector [data-act=star]");
+  assert(!await page.isVisible(".row.selected .markStar"));
+  await page.click("#inspector [data-act=info]");
+  assert(!await page.isVisible("#inspector"));
+  console.log("PASS file icons, local details and favorites in both views");
+  console.log("PASS title-bar search, keyboard filters, regex recovery and help");
 }
 
 function attributes(file, ...flags) {
@@ -147,6 +231,7 @@ async function session(dir, home, reused, capture, expectedCache = reused, previ
       console.log("PASS live attribute changes filtered and restored an ordinary hidden file");
     }
     console.log("PASS hidden+system removed, ordinary hidden and system-only retained");
+    if (!reused) await checkToolbar(page);
     if (!reused || expectedCache) await checkExclusions(page,reused,search,capture);
     const button = page.locator('[data-cmd="max"]');
     await button.click();

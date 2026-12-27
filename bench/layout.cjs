@@ -8,7 +8,7 @@ const {chromium} = require("playwright");
 const out = path.resolve(process.argv[2] || "bench-local/layout");
 const cases = [
   [360, 650, 1.5], [427, 684, 1.5], [480, 320, 1], [560, 360, 1.25], [640, 360, 2], [720, 440, 1],
-  [715, 420, 1.5], [716, 420, 1.25],
+  [496, 480, 1], [650, 420, 1.25], [651, 420, 1], [715, 420, 1.5], [716, 420, 1.25],
   [853, 480, 1.5], [1024, 576, 1.25], [1124, 689, 1],
   [1280, 720, 1.5], [1536, 864, 1.25], [1920, 1080, 2],
 ];
@@ -22,6 +22,7 @@ function installMock() {
   window.layoutCommands = [];
   const channel = new EventTarget();
   const reply = data => queueMicrotask(() => channel.dispatchEvent(new MessageEvent("message", {data})));
+  window.layoutReply = reply;
   const kinds = [["doc","pdf"],["folder",""],["doc","docx"],["image","png"],["music","wav"],
                  ["video","mp4"],["archive","zip"],["code","rs"],["app","exe"]];
   const long = "年度工作报告与项目计划".repeat(7);
@@ -39,6 +40,7 @@ function installMock() {
       if (msg.cmd === "search") {
         matches = msg.text === "none-987" ? 0 : msg.text ? 1734 : 1234567;
         window.lastLayoutQuery = msg.text;
+        window.lastLayoutId = msg.id;
       }
       const start = msg.row || 0;
       const rows = Array.from({length: Math.max(0, Math.min(160, matches-start))}, (_, offset) => {
@@ -83,7 +85,16 @@ async function exercise(step) {
     overflow("html,body,#shell,aside,nav,main,header,.brandBar,.asideFoot,#tools,#searchbox,#active," +
              "#split,#results,#scroll,#cols,.row:first-child,#inspector,footer");
     overflow("#caption, #views, .history");
-    for (const q of ["#searchbox input","#filters","#progress","#options","#refresh","#collapse"])
+    for (const drive of all("#nav [data-letter]")) {
+      if (!shown(drive)) continue;
+      const label = drive.querySelector("span");
+      if (shown(label)) {
+        if (label.scrollWidth > label.clientWidth + 1) issue("drive letter clipped");
+      } else if (!["::before","::after"].some(p => getComputedStyle(drive,p).content.includes(drive.dataset.letter))) {
+        issue("missing compact drive letter");
+      }
+    }
+    for (const q of ["#searchbox input","#filters","#progress","#options","#collapse"])
       hit($(q), q);
     if (!document.body.matches(".mini:not(.drawer)")) hit($("#sysmenu"), "Focus menu");
     const captions = all("#caption button");
@@ -145,6 +156,23 @@ async function exercise(step) {
     if (!$("#modal").open) issue(q + " did not open modal");
     overflow("#modal, #modal .pair, #modal .sample");
     hit($("#dismiss"), "close " + q);
+    if (q === "#options") {
+      window.layoutReply({type:"toast",msg:"无法保存偏好设置"});
+      await frame();
+      const note = $("#modal #dialog-notice");
+      if (!shown(note) || !note.textContent.includes("无法保存")) issue("save error obscured");
+      hit($("#dismiss"), "close after save error");
+    }
+    if (q === "#help") {
+      click('.tabs [aria-controls="shortcuts"]');
+      if (!shown($("#shortcuts")) || shown($("#examples"))) issue("shortcut switch failed");
+      overflow(".keyRow");
+    }
+    if (q === "#progress") {
+      $("#rebuild")?.scrollIntoView({block:"nearest"});
+      hit($("#rebuild"), "rebuild from index status");
+      hit($("#dismiss"), "close after scrolling");
+    }
     click("#dismiss");
   };
 
@@ -153,9 +181,19 @@ async function exercise(step) {
     await frame();
     bar();
     list();
+    if (innerWidth > 715 && $("#tools").getBoundingClientRect().bottom >
+        $("header").getBoundingClientRect().bottom + 1) issue("search left the title bar");
+    if (innerWidth <= 715 && $("#tools").getBoundingClientRect().top <
+        $("#caption").getBoundingClientRect().bottom - 1) issue("search overlapping caption");
+    if (shown($('[aria-controls="types"]'))) {
+      const before = shown($("#types"));
+      click('[aria-controls="types"]');
+      if (shown($("#types")) === before) issue("type disclosure stuck");
+      click('[aria-controls="types"]');
+    }
     const nav = $("#nav");
     nav.scrollTop = nav.scrollHeight;
-    const last = $("#nav button:last-child");
+    const last = all("#nav button[data-n=drive]").at(-1);
     hit(last, "last location");
     last?.click();
     await frame();
@@ -171,6 +209,34 @@ async function exercise(step) {
     nav.scrollTop = 0;
     await frame();
     if (!$("#total").textContent.includes("1,234,567")) issue("initial result count mismatch");
+  } else if (step === "paging") {
+    $("#scroll").focus();
+    const press = key => $("#scroll").dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true}));
+    const selected = index => {
+      const el = $(".selected");
+      if (el?.dataset.i !== String(index) || el.getAttribute("aria-selected") !== "true")
+        issue("selection lost at " + index);
+      else hit(el, "selection " + index);
+    };
+    press("End");
+    await frame();
+    await frame();
+    selected(1234566);
+    click("#grid");
+    await frame();
+    await frame();
+    selected(1234566);
+    press("ArrowLeft");
+    await frame();
+    selected(1234565);
+    click("#list");
+    await frame();
+    await frame();
+    selected(1234565);
+    press("Home");
+    await frame();
+    await frame();
+    selected(0);
   } else if (step === "detail") {
     input("报告");
     await frame();
@@ -187,8 +253,20 @@ async function exercise(step) {
     const panel = $("#inspector");
     if (!shown(panel)) issue("inspector missing");
     else {
+      if (innerWidth <= 650 && panel.getBoundingClientRect().top <
+          $("#results").getBoundingClientRect().bottom - 1) issue("details overlap narrow results");
+      const active = $(".row.selected");
+      if (!active || active.id !== $("#scroll").getAttribute("aria-activedescendant"))
+        issue("selection not exposed to assistive technology");
+      if (active?.querySelector(".label span:last-child")?.textContent !== ".docx")
+        issue("long file name lost its extension");
+      if (shown($("#inspector [data-act=properties]"))) {
+        click("#inspector [data-act=properties]");
+        if (!$("#modal").open || !$("#modal").textContent.includes(".docx")) issue("missing properties");
+        click("#dismiss");
+      }
       panel.scrollTop = panel.scrollHeight;
-      for (const action of ["open", "reveal"]) hit($("#inspector [data-act=" + action + "]"), action);
+      for (const action of ["open", "reveal", "copy"]) hit($("#inspector [data-act=" + action + "]"), action);
       panel.scrollTop = 0;
     }
   } else if (step === "grid") {
@@ -221,6 +299,7 @@ async function exercise(step) {
     for (const key of ["case", "path", "regex"]) {
       click("#filters");
       overflow("#popover");
+      if ($("#popover").clientWidth > 280) issue("oversized filter menu");
       hit($("#popover [data-key=" + key + "]"), key + " menu item");
       click("#popover [data-key=" + key + "]");
       await frame();
@@ -230,10 +309,31 @@ async function exercise(step) {
     click("#filters");
     click("#popover [data-key=reset]");
     await frame();
+    input("报告");
+    await frame();
+    const id = window.lastLayoutId;
+    window.layoutReply({type:"error", id:id-1, msg:"stale"});
+    await frame();
+    if (shown($("#empty"))) issue("stale error replaced valid results");
+    window.layoutReply({type:"error", id, msg:"internal error details"});
+    await frame();
+    if (!shown($("#empty button")) || $("#empty").textContent.includes("internal error details"))
+      issue("query failure not safely presented");
+    click("#empty button");
+    if (document.activeElement !== $("#searchbox input") || $("#searchbox input").value !== "报告")
+      issue("failed query lost focus or input");
+    input("文档");
+    await frame();
+    if (shown($("#empty"))) issue("results did not recover after a failed query");
+    list();
     input("none-987");
     await frame();
     if (!shown($("#empty"))) issue("empty state missing");
     overflow("#empty");
+    click("#empty button");
+    await frame();
+    if (shown($("#empty")) || $("#searchbox input").value) issue("empty search recovery failed");
+    list();
   } else if (step === "caption") {
     for (const key of ["min","max","exit"]) click("#"+key);
     if (window.layoutCommands.join()!=="min,max,close") issue("caption commands not sent");
@@ -263,7 +363,7 @@ async function run() {
         await page.route("**/*", route => route.abort());
         await page.evaluate(installMock);
         await page.setContent(html);
-        for (const step of ["list", "detail", "grid", "dialogs", "caption"]) {
+        for (const step of ["list", "paging", "detail", "grid", "dialogs", "caption"]) {
           const checks = await page.evaluate(exercise, step);
           summary.steps.push(checks);
           if ((step === "list" || step === "detail" && width <= 853 || step === "grid" && width === 853)

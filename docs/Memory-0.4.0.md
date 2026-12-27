@@ -145,7 +145,7 @@ P95 表示 95% 的请求在这个时间内返回。降幅按未舍入的数值�
 在仓库根目录运行下列命令。只需 Python 3.10 或更新版本的标准库，无需安装 Focus 或 Everything。
 
 ```powershell
-python bench/verify_memory.py
+python bench/verify_memory.py bench/results/v0.4.0
 ```
 
 [复核脚本](../bench/verify_memory.py) 读取两组 CSV 和 JSON，检查测试顺序、命中总数、逐项核对标记、计时分位数及工作集统计。CSV 记录了现场逐行比对的结果标记，未保存每次返回的路径。要重新核对完整路径、顺序、大小和修改时间，请重新运行三方测试。

@@ -1,4 +1,4 @@
-"""Offline verification of saved v0.4.0 samples. Run python bench/verify_memory.py [root].
+"""Offline verification of saved samples. Run python bench/verify_memory.py [root].
 
 The CSV records counts and the live comparison flags, not the returned paths.
 Rerun memory_speed.py to repeat the actual row-by-row comparisons.
@@ -92,6 +92,9 @@ def check_memory(rows, report):
         for engine in ENGINES:
             batch = [r for r in rows if r["phase"] == phase and r["engine"] == engine]
             check([int(r["sample"]) for r in batch] == list(range(1, n + 1)), f"{phase}: {engine} samples")
+            for sample in batch:
+                check(0 < int(sample["private_ws"]) <= int(sample["total_ws"]) <= int(sample["peak_total_ws"])
+                      and int(sample["private_commit"]) > 0, f"{phase}: {engine} counters")
             for key in ("private_ws", "total_ws", "private_commit", "peak_total_ws"):
                 aggregate = max if key == "peak_total_ws" else median
                 value = aggregate(int(r[key]) for r in batch) / MIB
@@ -101,10 +104,12 @@ def check_memory(rows, report):
     return warm
 
 
-def check_desktop(path, engine, report, cases):
+def check_desktop(path, engine, report, cases, gap):
     data = json.loads(path.read_text(encoding="utf-8"))
     check(data["version"] == report["versions"][engine] and data["sha256"] == report["sha256"]
           and data["records"] == report["records"], f"{path}: dataset or version")
+    check(data["pause_after_result_ms"] == gap and data["warmup"] == 1 and data["rounds"] == 3,
+          f"{path}: benchmark schedule")
     rows = data["rows"]
     check(len(rows) == data["attempts"] == len(cases) * data["rounds"], f"{path}: sample count")
     for i, row in enumerate(rows):
@@ -112,19 +117,61 @@ def check_desktop(path, engine, report, cases):
         case = cases[index]
         check((row["round"], row["index"], row["query"], row["hits"]) ==
               (turn + 1, index, case["query"], int(case["everything_total"])), f"{path}: row {i}")
+        check(math.isfinite(row["ms"]) and row["ms"] >= 0, f"{path}: invalid timer at row {i}")
     p50, p95 = times(r["ms"] for r in rows)
     check((p50, p95) == (data["p50"], data["p95"]), f"{path}: percentiles")
     mem = data["memory"]
-    check(len(mem["samples_bytes"]) == report["memory_samples"], f"{path}: memory samples")
+    check(len(mem["samples_bytes"]) == report["memory_samples"]
+          and mem["interval_s"] == report["interval_s"], f"{path}: memory samples")
+    for sample in mem["samples_bytes"]:
+        check(sample["processes"] >= 3 and 0 < sample["main_private"] <= sample["main_total"]
+              and sample["main_private"] <= sample["group_private"], f"{path}: working set counters")
     medians = {key: round(median(s[key] for s in mem["samples_bytes"]) / MIB, 3)
                for key in ("main_private", "main_total", "group_private")}
     check(medians == mem["median_mib"], f"{path}: working sets")
-    print(f"  Desktop {engine}: {len(rows)} queries, P50/P95 {p50}/{p95} ms, "
-          f"group private {medians['group_private']:.3f} MiB")
+    return data
+
+
+def check_desktop_runs(folder, report, cases):
+    # The 0.4.0 archive contains one pair of desktop runs on the large list.
+    legacy = report["versions"]["new"] == "0.4.0"
+    if legacy:
+        batches = [(0, 1)] if folder.name == "4m" else []
+    else:
+        batches = [(0, 4), (60, 2)] if folder.name == "4m" else [(0, 2)]
+        expected = {f"{engine}{'-paced' if gap else ''}-{i}.json"
+                    for engine in ("old", "new") for gap, count in batches for i in range(1, count + 1)}
+        check({p.name for p in (folder / "desktop").glob("*.json")} == expected,
+              f"{folder}: missing or unexpected desktop runs")
+    environment = None
+    for gap, count in batches:
+        for engine in ("old", "new"):
+            durations, samples = [], []
+            for i in range(1, count + 1):
+                label = engine + ("-paced" if gap else "")
+                path = (folder / f"desktop-{engine}.json" if legacy else
+                        folder / "desktop" / f"{label}-{i}.json")
+                data = check_desktop(path, engine, report, cases, gap)
+                settings = data["size"], data["webview"]
+                if environment is None:
+                    environment = settings
+                check(settings == environment, f"{path}: viewport, scaling or WebView version changed")
+                durations.extend(row["ms"] for row in data["rows"])
+                samples.extend(s["group_private"] for s in data["memory"]["samples_bytes"])
+            # Recompute on the underlying observations, never on per-run percentiles.
+            p50, p95 = times(durations)
+            within = sum(value <= 10 for value in durations)
+            print(f"  Desktop {engine}, gap {gap} ms: {len(durations)} queries, "
+                  f"P50/P95 {p50}/{p95} ms, group private {median(samples) / MIB:.3f} MiB, "
+                  f"{within} within 10 ms")
 
 
 def verify(folder):
     report = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+    check(sorted(report["launch_order"]) == sorted(ENGINES), f"{folder}: launch order")
+    check(report["limit"] == 160 and report["cases"] == 90 and report["rounds"] == 6
+          and report["warmup"] == 1 and report["memory_samples"] == 7 and report["interval_s"] == .25,
+          f"{folder}: unexpected benchmark settings")
     rows = read_csv(folder / "samples.csv")
     cases = check_queries(rows, report)
     ws = check_memory(read_csv(folder / "memory.csv"), report)
@@ -142,14 +189,15 @@ def verify(folder):
         print(f"  Focus vs Everything: {reduction:.2%} lower {key[:3].upper()}")
     print(f"  Focus vs Everything: {1 - ws['new'] / ws['everything']:.1%} lower total WS "
           f"({ws['everything'] - ws['new']:.2f} MiB saved)")
-    if folder.name == "4m":
-        for engine in ("old", "new"):
-            check_desktop(folder / f"desktop-{engine}.json", engine, report, cases)
+    check_desktop_runs(folder, report, cases)
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", nargs="?", type=Path, default=Path(__file__).parent / "results" / "v0.4.0")
+    parser.add_argument("root", nargs="?", type=Path, default=Path(__file__).parent / "results" / "v0.5.0")
     root = parser.parse_args().root
-    for name in ("1m", "4m"):
-        verify(root / name)
+    small, large = (verify(root / name) for name in ("1m", "4m"))
+    for key in ("versions", "exe_sha256", "cases", "limit", "rounds", "warmup", "seed"):
+        check(small[key] == large[key], f"Inconsistent {key} across datasets")
+    check((small["records"], large["records"]) == (1_010_102, 3_952_524), "Unexpected dataset sizes")

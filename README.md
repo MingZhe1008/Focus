@@ -1,40 +1,45 @@
-# Focus 0.4.0
+# Focus 0.5.0
 
-[下载 Windows x64 安装包](https://github.com/MingZhe1008/Focus/releases/download/v0.4.0/Focus-0.4.0-Setup.exe) · [版本说明与 SHA-256 校验文件](https://github.com/MingZhe1008/Focus/releases/tag/v0.4.0)
+**[下载 Windows x64 安装包](https://github.com/MingZhe1008/Focus/releases/download/v0.5.0/Focus-0.5.0-Setup.exe)** · [SHA-256 校验文件](https://github.com/MingZhe1008/Focus/releases/download/v0.5.0/Focus-0.5.0-Setup.exe.sha256) · [版本说明](https://github.com/MingZhe1008/Focus/releases/tag/v0.5.0) · [与 Everything 的实测对比](docs/Memory-0.5.0.md)
 
-Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、查询、排序和窗口控制。交互参考 [Everything 搜索](https://www.voidtools.com/support/everything/searching/)，界面采用 Windows 风格标题栏和双栏导航。运行时不调用 Everything 或其服务。
+Focus 是用 Rust 编写的 Windows 本地文件搜索工具。按 `Ctrl + Alt + Space` 唤起搜索，输入文件名、拼音或扩展名，按 `Enter` 打开，按 `Ctrl + Enter` 在资源管理器中定位。索引保存在本机，运行时无需安装 Everything。
 
-## Focus 与 Everything 搜索实测
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/Focus-dark.png">
+  <img alt="Focus 0.5.0 在 Windows 上搜索示例项目，顶部是搜索框，左侧是分类，右侧为文件列表" src="docs/Focus.png">
+</picture>
 
-在同一份 **395 万项**合成文件清单上，Focus 的查询进程预热后少占 **323.47 MiB** 驻留内存。540 次正式查询中，**511 次在 1 毫秒内**收到了首屏结果。
+[浅色列表](docs/Focus.png) · [深色列表](docs/Focus-dark.png) · [图标视图](docs/Focus-grid.png) · [偏好设置](docs/Focus-settings.png) · [窄窗口模拟](docs/Focus-narrow.png)
 
-| 395 万项 · 预热后 | Focus 0.4.0 | Everything 1.4.1.1032 | Focus 降幅 |
+0.5.0 将搜索和筛选合并到标题栏。在相同的 1140 × 728 窗口中，列表保持 36 像素行高，完整可见的结果从 14 条增至 16 条。文件类型和位置可以折叠，长文件名保留扩展名。使用中文输入法时，选词确认后才开始搜索。
+
+## Focus 0.5.0 与 Everything 搜索实测
+
+在同一台 Windows 11 电脑上，两款软件从同一份 **395 万项**合成 EFU 清单中搜索，按修改时间倒序取前 160 项。预热后，Focus 有 **521 / 540 次**在 1 毫秒内返回首屏，查询进程总工作集少 **335.78 MiB**。
+
+| 395 万项 · 预热后 | Focus 0.5.0 | Everything 1.4.1.1032 | Focus 降幅 |
 | --- | ---: | ---: | ---: |
-| 首屏回包中位耗时（P50） | **0.301 ms** | 164.920 ms | **99.82%** |
-| 首屏回包耗时（P95） | **1.018 ms** | 274.489 ms | **99.63%** |
-| 查询进程总工作集 | **45.44 MiB** | 368.91 MiB | **87.7%** |
+| 首屏回包中位耗时（P50） | **0.241 ms** | 116.984 ms | **99.79%** |
+| 首屏回包耗时（P95） | **0.780 ms** | 188.299 ms | **99.59%** |
+| 查询进程总工作集 | **44.28 MiB** | 380.05 MiB | **88.3%** |
 
-在 Windows 11 上分别测试 101 万项和 395 万项两份 EFU 清单，按修改时间倒序。**1,440 次核对全部通过**，命中总数和前 160 项的路径、大小、修改时间及顺序一致。计时包含各自的进程通信，不含界面绘制，不能直接推算桌面操作或本机 NTFS 搜索速度。
+**测试范围**　Focus 使用 JSON 管道，Everything 使用 QUERY2W。计时包括各自的进程通信，不含窗口绘制。数据只适用于这组清单、排序和接口，不能直接推算桌面操作或 NTFS 实盘表现。101 万项和 395 万项两组共 **1,440 次核对全部通过**，命中数和首屏的路径、大小、修改时间、顺序均一致。
 
-在 395 万项清单上，Focus 桌面版含 WebView2 的进程组专用工作集为 **213.41 MiB**，输入到首屏更新的中位耗时为 **6.2 ms**。首次导入清单时 Focus 用了 26.20 秒，Everything 用了 11.29 秒。内存映射还会使用临时磁盘空间和系统文件缓存。
+**首次导入**　395 万项清单从启动到就绪，Everything 用了 **9.19 秒**，Focus 用了 **12.54 秒**。Focus 的只读映射还会使用临时磁盘空间和系统文件缓存。
 
-[完整对比与验证报告](docs/Memory-0.4.0.md) · [原始样本](bench/results/v0.4.0/) · [离线复核脚本](bench/verify_memory.py)
+**Focus 桌面版**　同一份 395 万项清单上，连续查询从提交到首屏更新的中位耗时为 **1.1 ms**。计入 WebView2 后，进程组专用工作集为 **199.9 MiB**，比 0.4.0 增加约 6.0 MiB。上表中的 44.28 MiB 仅指独立查询进程。
 
-![Focus 蓝白图标与小尺寸效果](docs/Focus-Icon-Sizes.png)
-
-应用图标用白色折页构成字母 F。图标用于主窗口、任务栏、开始菜单、桌面快捷方式、偏好设置、安装包与卸载程序。16、20 和 24 像素版本单独加宽了笔画与间距。[SVG 原稿](ui/focus.svg) · [Windows ICO](ui/focus.ico) · [1024 像素 PNG](docs/Focus-Icon.png)
-
-![Focus 界面原型](docs/Focus-Windows.png)
+[完整报告与复测方法](docs/Memory-0.5.0.md) · [原始样本](bench/results/v0.5.0/) · [离线复核脚本](bench/verify_memory.py)
 
 ## 开始使用
 
-推荐运行 `Focus-0.4.0-Setup.exe`。点击“浏览…”选择 `D:\Program Files` 后，“安装位置”会自动填入 `D:\Program Files\Focus`。选中已有的 `Focus` 文件夹时不会重复添加。也可以手动输入完整路径。默认安装位置为 `%LOCALAPPDATA%\Programs\Focus`。安装后可从开始菜单启动，也可勾选创建桌面快捷方式。两处的名称均为 `Focus`。升级时安装器会核对并迁移自己创建的旧版 `Focus 搜索` 快捷方式。
+双击下载的安装包，或运行当前源码构建的 `Focus-0.5.0-Setup.exe`。点击“浏览…”选择 `D:\Program Files` 后，“安装位置”会自动填入 `D:\Program Files\Focus`。选中已有的 `Focus` 文件夹时不会重复添加。也可以手动输入完整路径。默认安装位置为 `%LOCALAPPDATA%\Programs\Focus`。安装后可从开始菜单启动，也可勾选创建桌面快捷方式。两处的名称均为 `Focus`。升级时安装器会核对并迁移自己创建的旧版 `Focus 搜索` 快捷方式。
 
 点击“安装”后，安装器会请求已安装的 Focus 正常退出并等待文件释放。如果其他程序仍占用文件，关闭占用程序后可在当前窗口点击“重试”。安装向导默认沿用上次的路径，也可更换目录。迁移后快捷方式会指向新位置。用户索引、偏好与收藏保存在 `%LOCALAPPDATA%\FocusSearch`，卸载后保留。详见[安装说明](installer/README.md)。
 
-便携版解压后打开 `dist\Focus.exe`。请把 `WebView2Loader.dll` 和程序保留在同一目录。程序使用 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)，无需 Node.js、本地 HTTP 服务或管理员权限。当前构建未做代码签名。
+程序使用 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)，无需 Node.js、本地 HTTP 服务或管理员权限。当前安装包未做代码签名。自行构建时，可以直接运行 `dist\Focus.exe`，请把构建脚本复制的 `WebView2Loader.dll` 与程序保留在同一目录。
 
-默认扫描启动时可见的本地固定磁盘。首次扫描期间可以直接输入关键词。右下角显示已收录的项目数，点击可查看目录访问失败数、监听提示及重新扫描入口。若只想搜索一个目录，可在项目目录用 PowerShell 启动。
+默认扫描启动时可见的本地固定磁盘。首次扫描期间可以直接输入关键词。点击右下角的索引状态可查看已收录的项目数、无法读取的目录数或重建索引。若只想搜索一个目录，可在项目目录用 PowerShell 启动。
 
 ```powershell
 .\dist\Focus.exe --root "D:\资料"
@@ -50,13 +55,11 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 
 ### 窗口和显示
 
-拖动标题栏空白处可移动窗口，双击可最大化或还原。点击左上角 Focus 图标或右键单击标题栏，可打开窗口菜单。窗口宽度不超过 715 个逻辑像素时，列表、网格、详情和帮助会收进“…”菜单。
+拖动标题栏空白处可移动窗口，双击可最大化或还原。点击左上角 Focus 图标或右键单击标题栏，可打开窗口菜单。在 0.5.0 中，窗口宽度不超过 715 个逻辑像素时，搜索框独占一行，侧栏收起为图标，列表、网格、详情和帮助会收进“…”菜单。点击左上角的侧栏按钮可展开文字标签。
 
 将鼠标停在最大化按钮上，或在按钮获得键盘焦点时按 ↓，即可打开 Focus 的贴靠面板。可选择左右平分、左宽右窄、左窄右宽或三等分。点击目标位置后，Focus 依据当前显示器工作区调整窗口，点还原可回到贴靠前的位置。面板仅移动 Focus，其他应用保持原位。贴靠时最小宽度为 360 个逻辑像素，较窄的显示器上会适当加宽。
 
-窗口从创建开始使用自绘标题栏。在获取本地设置并完成窗口控件初始化后显示。程序按显示器 DPI 设置尺寸，WebView2 跟踪显示器缩放。侧栏和文件类型图标使用 SVG，应用图标提供从 16 到 256 像素的 15 个尺寸。开启信息面板时，列表根据自身剩余宽度逐步收起位置、日期及大小列。缩窄到 700 个逻辑像素或以下会收起侧栏，此时可以点击侧栏顶部按钮展开。图标视图和深色外观可在主界面及偏好设置中启用。
-
-![Focus 深色原型](docs/Focus-Windows-Dark.png)
+窗口从创建开始使用自绘标题栏。在获取本地设置并完成窗口控件初始化后显示。程序按显示器 DPI 设置尺寸，WebView2 跟踪显示器缩放。侧栏和文件类型图标使用 SVG，应用图标提供从 16 到 256 像素的 15 个尺寸。列表按可用宽度逐步收起位置、日期及大小列。宽度不超过 650 个逻辑像素时，详情移到列表下方。空间不足时可点击详情中的信息按钮查看完整名称、位置和修改日期。偏好设置支持浅色、深色和跟随系统。
 
 ### 离线清单
 
@@ -86,7 +89,7 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 
 在“筛选”或“偏好设置”中选择“排除文件后缀”。可以输入 `.git .tmp .tar.gz`，然后点“完成”。也可以用逗号或分号分隔，按回车添加。后缀不区分大小写，`tmp`、`.tmp`、`*.tmp` 是同一条规则。默认没有排除项。
 
-- `.git` 会隐藏 `sample.git` 和 `sample.GIT`，保留 `.gitignore` 和 `sample.git.bak`。默认还会隐藏同后缀文件夹及其内容，例如 `.git\objects`。关闭“同时隐藏同后缀的文件夹及其内容”即可仅过滤文件。
+- `.git` 会隐藏 `sample.git` 和 `sample.GIT`，保留 `.gitignore` 和 `sample.git.bak`。默认还会隐藏同后缀文件夹及其内容，例如 `.git\objects`。关闭“同时隐藏匹配的文件夹及其内容”即可仅过滤文件。
 - 设置按当前搜索范围的配置保存，重启后继续生效。搜索框下方只显示本次搜索的匹配选项。要移除单项或清空全部，请从“筛选”或“偏好设置”重新打开“排除文件后缀”，修改后点“完成”。过滤仅改变搜索结果，文件、索引和收藏记录都会保留。
 - 如果只需临时排除某些文件，可直接在普通搜索框输入 `!ext:git;tmp`。只想查看指定类型时可输入 `ext:git;tmp`。
 
@@ -99,6 +102,7 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 | Ctrl + R | 从当前索引刷新列表，无需重新扫描磁盘 |
 | Ctrl + Alt + Space | 切换搜索窗口，需全局快捷键注册成功 |
 | Ctrl + F 或 Ctrl + L | 聚焦搜索框并选中输入 |
+| Ctrl + , | 打开偏好设置 |
 | ↑、↓、Page Up、Page Down | 移动选择，列表聚焦后可用 Home 和 End |
 | Enter 或双击 | 使用系统关联程序打开，打开可执行文件会运行它 |
 | Ctrl + Enter | 在资源管理器中定位 |
@@ -123,9 +127,9 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 
 ## 内存与索引
 
-0.4.0 可直接读取有效的 0.3.10 快照。每个目录内的文件名和拼音保存在连续的 UTF-8 缓冲区，每项的定长记录占 24 字节，另计文本、路径和查询索引。大型不可变数组放在 `%LOCALAPPDATA%\FocusSearch\scratch` 下的临时文件中，以只读方式按需映射。最后一个读取者释放映射后，系统自动删除相应文件。空间或权限不足时保留内存中的数据，此时占用会增加。
+0.5.0 沿用 0.4.0 的索引格式。每个目录内的文件名和拼音保存在连续的 UTF-8 缓冲区，每项的定长记录占 24 字节，另计文本、路径和查询索引。大型不可变数组放在 `%LOCALAPPDATA%\FocusSearch\scratch` 下的临时文件中，以只读方式按需映射。最后一个读取者释放映射后，系统自动删除相应文件。空间或权限不足时保留内存中的数据，此时占用会增加。
 
-临时文件需要额外磁盘空间，Windows 也会缓存已读页面。进程的专用工作集、包含驻留映射页的总工作集、系统文件缓存是不同指标。首次建库、后台重建、保存快照、大范围正则及其他全表操作会临时增加占用。详见[测试条件与结果](docs/Memory-0.4.0.md)。
+临时文件需要额外磁盘空间，Windows 也会缓存已读页面。进程的专用工作集、包含驻留映射页的总工作集、系统文件缓存是不同指标。首次建库、后台重建、保存快照、大范围正则及其他全表操作会临时增加占用。详见[测试条件与结果](docs/Memory-0.5.0.md)。
 
 ## 查询加速
 
@@ -156,7 +160,7 @@ Windows x64 本地文件搜索工具。用 Rust 独立实现文件名索引、�
 
 ## 构建与验证
 
-0.4.0 发布前通过 27 项 Rust 测试，以及桌面搜索、通知区域、运行中升级、卸载等检查。在仓库根目录运行 `python bench/verify_memory.py` 即可用 Python 标准库复算已发布的计时和内存数据。[验证范围与复测步骤](docs/Memory-0.4.0.md#验证与复测)
+在仓库根目录运行 `python bench/verify_memory.py`，即可用 Python 3.10 以上版本的标准库复算 0.5.0 公开的计时和内存数据。详见[验证范围与复测步骤](docs/Memory-0.5.0.md#验证与复测)。
 
 常规开发建议在 Windows x64 使用 [Rust MSVC 工具链](https://rust-lang.github.io/rustup/installation/windows.html)、Visual Studio C++ 构建工具与 Windows SDK。项目根目录保留了 Cargo.lock。安装依赖后在 PowerShell 中运行
 
@@ -167,17 +171,34 @@ cargo test --locked --release
 
 随附的二进制使用 Rust 1.100.1 和 x86_64-pc-windows-gnu 构建。GNU 路线还需要可用的 MinGW-w64 工具及 Rust 自带的 rust-lld。打包脚本会复制对应的 x64 WebView2Loader.dll。MSVC 构建使用静态加载器。第三方声明见 THIRD-PARTY-NOTICES.txt。
 
+如果 MinGW 在含中文的构建路径下报 `ld: cannot open output file`，可将当前 PowerShell 会话中的 Cargo 输出目录改到可写的纯英文路径，再执行打包。源码可以留在原位置。以下示例适用于临时目录路径也只含英文字符的环境。
+
+```powershell
+$env:CARGO_TARGET_DIR = Join-Path $env:TEMP 'focus-build'
+.\package.ps1
+```
+
 Rust 测试覆盖查询语法、后缀与目录排除、跨页排序、缓存恢复、跨盘变更、百万条记录查询和加速前后的结果一致性。配置 `FOCUS_TEST_EFU` 指向合成 EFU 后，可加 `-- --include-ignored` 运行包含外部数据集的全部测试。
 
 ### 桌面功能验证
 
+- `node bench/layout.cjs` 使用模拟文件和 Chrome 测试 17 组窗口及缩放比例，覆盖 360 到 1920 逻辑像素宽度、100% 到 200% 缩放、列表与图标切换、百万条结果末尾定位、长文件名、窄窗详情和空搜索恢复。
 - `python bench/tray.py` 在独立测试目录启动新进程，查询 Windows 通知区域的图标位置，并模拟鼠标和键盘激活通知，验证最小化、恢复和退出移除图标。
 - `node bench/startup.cjs` 在临时配置中执行真实 WebView2 测试，覆盖普通隐藏文件、受保护的系统文件、运行时属性切换、多后缀排除、取消、重启保留、移除和清空。脚本需要 Playwright 和 Python。设置环境变量 `FOCUS_PREVIOUS_EXE` 指向 0.3.9 的 `Focus.exe`，可以先生成旧版索引，验证升级后不再显示受保护的项目。
 - `installer/verify.ps1` 在隔离的目录和注册表中验证快捷方式改名、同名冲突保护、自选路径、升级和卸载。详见[安装器说明](installer/README.md)。
 
-### 0.3.1 图标构建与验证
+### 图标构建与验证
+
+[多尺寸效果](docs/Focus-Icon-Sizes.png) · [SVG 原稿](ui/focus.svg) · [Windows ICO](ui/focus.ico) · [1024 像素 PNG](docs/Focus-Icon.png)
 
 调整 `ui/focus.svg` 后，运行 `node tools/icon.cjs` 生成 PNG 和 ICO。需安装 Node.js、Playwright 与 Chrome。程序编译和安装包打包使用同一份 ICO。生成正式安装包后，在项目根目录运行 `python bench/verifyicon.py`，可逐个比对程序与安装包中所有尺寸的图标资源。为 `installer\verify.ps1` 添加 `-Python python`，可额外检查隔离安装生成的卸载程序图标。已验证安装、升级、卸载和全部 15 档图标资源。
+
+## 历史版本
+
+[0.4.0 性能报告](docs/Memory-0.4.0.md) · [早期浅色原型](docs/Focus-Windows.png) · [早期深色原型](docs/Focus-Windows-Dark.png)
+
+<details>
+<summary>展开 0.3.0 启动验证和 0.2.0 搜索对比存档</summary>
 
 ### 0.3.0 启动和显示验证
 
@@ -196,7 +217,7 @@ $env:FOCUS_TEST_EFU = (Resolve-Path bench-local\million.efu).Path
 cargo test --locked --release --lib large_snapshot -- --ignored --nocapture
 ```
 
-## 0.2.0 搜索对比存档
+### 0.2.0 搜索对比存档
 
 2026 年 12 月 14 日在 Windows 11、AMD Ryzen 5 5600H 上对比 Focus 0.2.0 和 Everything 1.4.1.1032。以下是两个已建好索引的常驻进程从客户端发出请求到拿到原始回包的时间，含各自的通信开销。单位为毫秒。
 
@@ -234,3 +255,5 @@ python bench\dashboard.py bench-local\synthetic bench-local\windows bench-local\
 ```
 
 可以在项目目录运行 `python bench\verify.py bench\results\synthetic bench\results\windows`，从原始样本复核各组和各个查询的延迟统计。
+
+</details>

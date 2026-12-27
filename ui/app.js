@@ -20,8 +20,8 @@ const symbols = {
   drive: "M2 15l3-10h14l3 10v4q0 2-2 2H4q-2 0-2-2ZM2 15h20m-16 3h.1M9 18h.1",
   gear: "M10 2h4l.7 2.7 2 .9 2.6-1.1 2.1 3.3-1.8 2.1v3.8l1.8 2.4-2.1 3.3-2.6-1.1-2 .9L14 22h-4l-.8-2.8-2-.9-2.6 1.1-2-3.3 1.8-2.4V10L2.6 7.8l2-3.3 2.6 1.1 2-.9ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0",
   refresh: "M20 10a8 8 0 1 0-1 7m1-13v6h-6",
-  back: "M20 12H4m7-7-7 7 7 7",
-  next: "M4 12h16m-7-7 7 7-7 7",
+  back: "M15 5 8 12l7 7",
+  next: "m9 5 7 7-7 7",
   down: "m5 9 7 7 7-7",
   up: "m5 15 7-7 7 7",
   list: "M8.5 5.25H21M8.5 12H21M8.5 18.75H21M3.25 5.25h.75M3.25 12H4m-.75 6.75H4",
@@ -36,13 +36,13 @@ const symbols = {
   open: "M13 4H4v16h16v-9M11 13 21 3M15 3h6v6",
   check: "M4 12l5 5L20 6",
   exclude: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M5 12h14",
-  none: "",
+  matchCase: "M2 18 7 5l5 13M4 13h6M21 18v-5q0-4-6-2m6 3q-7-1-7 2 0 3 5 2l2-1",
+  regex: "M5 17h.5M15 4v12m-5.2-9L20 13m0-6-10.2 6",
 };
 $("icons").innerHTML =
   Object.entries(symbols)
     .map(([id, d]) => `<symbol id="i-${id}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`)
-    .join("") +
-  `<linearGradient id="folderG" x2="0" y2="1"><stop stop-color="#94deff"/><stop offset="1" stop-color="#38a0f1"/></linearGradient>`;
+    .join("");
 const icon = (n) => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 document.querySelectorAll("[data-icon]").forEach((e) => (e.innerHTML = icon(e.dataset.icon)));
 const esc = (x) =>
@@ -89,19 +89,18 @@ const bytes = (n) => {
   return +(n / 1024 ** u).toFixed(1) + " " + ["B", "KB", "MB", "GB", "TB"][u];
 };
 // Each symbol uses one silhouette and optical weight, including at 20px.
+// Use one folded sheet and a distinct mark for each file family, at any DPI.
 const marks = {
-  folder: '<path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h4L11 6.6h8.5A2.5 2.5 0 0 1 22 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5Z" fill="currentColor"/><path d="M2 10V6.5A2.5 2.5 0 0 1 4.5 4h4L11 6.6h8.5A2.5 2.5 0 0 1 22 9v1Z" fill="#fff" opacity=".3"/>',
-  doc: "M8 8.5h8M8 12h8M8 15.5h4.5",
-  pdf: "m7 16 4.9-9 2.2 6.4L17 15l-4.6-1-3.5.5Z",
-  sheet: "M7 7h10v10H7zM7 10h10m-10 3.5h10M11 10v7",
-  slide: "M6.5 7.5h11v8h-11zM12 15.5V18m-2 0h4",
-  image: "M6 16.5l4.3-5 3.1 3.5 2-2.3 2.6 3.8zM15.3 8.4a1.15 1.15 0 1 0 0 .01",
-  video: "M10 7.8v8.4l6.3-4.2z",
-  music: "M10.1 16V8.2L17 6.8V14m-6.9 2a2 1.6 0 1 1-4 0 2 1.6 0 1 1 4 0m6.9-2a2 1.6 0 1 1-4 0 2 1.6 0 1 1 4 0",
-  archive: "M6 7h12v3H6zm1 3v7.4h10V10m-6.6 3h3.2",
-  code: "m9.4 8.6-3.6 3.4 3.6 3.4m5.2-6.8 3.6 3.4-3.6 3.4",
-  app: "M7 7h3.5v3.5H7zm6.5 0H17v3.5h-3.5zM7 13.5h3.5V17H7zm6.5 0H17V17h-3.5z",
-  other: "M8 6.5h5l3 3v8H8zM13 6.5v3h3",
+  doc: "M8.2 11.5h7.6m-7.6 3h7.6m-7.6 3h4.2",
+  pdf: "M7.1 17.5q4-4.8 4.6-8.5 0 6.1 5.6 7.2-5.6-2.1-10.2 1.3Z",
+  sheet: "M8 10.8h8v7H8ZM8 14.2h8M11.3 11v6.5",
+  slide: "M7.6 10.4h8.8v6.2H7.6ZM12 16.6v2.1m-1.8 0h3.6",
+  image: "m7.1 17 3.4-4.1 2.4 2.7 1.9-2.1 2.3 3.5zM14.2 10.6h.2",
+  video: "M10 10.5v7.4l6-3.7Z",
+  music: "M11 16.5v-5.8l4.4-1v2.5L11 13m0 3.5a2 1.65 0 1 1-4 0 2 1.65 0 1 1 4 0",
+  archive: "M10 5h1.1m0 2.6h1.1m-2.2 2.6h1.1m0 2.6h1.1M9.6 15.4h3.1v3.1H9.6Z",
+  code: "m9.6 11.4-2.8 2.8L9.6 17m4.8-5.6 2.8 2.8-2.8 2.8",
+  app: "M8 10.5h3v3H8zm5 0h3v3h-3zM8 15.5h3v3H8zm5 0h3v3h-3z",
 };
 function fileIconKey(r) {
   let key = r[2];
@@ -115,14 +114,16 @@ function fileIconKey(r) {
 }
 function fileIcon(r) {
   const key = fileIconKey(r);
-  const body = key === "folder" ? marks.folder :
-    '<rect x="2" y="2" width="20" height="20" rx="5.3" fill="currentColor" fill-opacity=".13"/>' +
-    '<path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="' +
-    (marks[key] || marks.other) + '"/>';
-  return '<svg viewBox="0 0 24 24" class="fileicon f-' + key + '" aria-hidden="true">' + body + '</svg>';
+  const body = key === "folder"
+    ? '<path fill="currentColor" d="M1 6.5A2.5 2.5 0 0 1 3.5 4h5.2c1.5 0 2.1 2.4 3.8 2.4h8A2.5 2.5 0 0 1 23 9v8.8a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 1 17.8Z"/>' +
+      '<path fill="white" opacity=".35" d="M1 11V6.5A2.5 2.5 0 0 1 3.5 4h5.2c1.5 0 2.1 2.4 3.8 2.4h8A2.5 2.5 0 0 1 23 9v2a2 2 0 0 0-2-2H3a2 2 0 0 0-2 2Z"/>'
+    : '<path fill="currentColor" fill-opacity=".09" stroke="currentColor" stroke-opacity=".8" stroke-width="1.35" stroke-linejoin="round" d="M6 2h8l5.5 5.5V20q0 2-2 2H6q-2 0-2-2V4q0-2 2-2Z"/>' +
+      '<path fill="currentColor" opacity=".65" d="M13.5 2v4.3q0 1.7 1.7 1.7h4.3Z"/>' +
+      `<path fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" d="${marks[key] || ""}"/>`;
+  return `<svg viewBox="0 0 24 24" class="fileicon f-${key}" aria-hidden="true">${body}</svg>`;
 }
 
-let version = "0.4.0",
+let version = "0.5.0",
   drives = [],
   hotkey = false,
   prefs = { stars: [], theme: "auto", pinyin: true, grid: false, detail: false,
@@ -134,6 +135,7 @@ let scope = "all",
   sort = "time",
   desc = true;
 let manualSelection = "",
+  selectionPending = false,
   id = 0,
   count = 0,
   selected = -1,
@@ -163,9 +165,11 @@ const isStar = (r) => prefs.stars.length > 0 && prefs.stars.includes(pathOf(r));
 const save = () => send("save", { prefs });
 function toast(msg) {
   clearTimeout(toastTimer);
-  $("toast").textContent = msg;
-  $("toast").hidden = false;
-  toastTimer = setTimeout(() => ($("toast").hidden = true), 2350);
+  const notice = modal.open ? $("dialog-notice") : $("toast");
+  $("toast").hidden = true;
+  notice.textContent = msg;
+  notice.hidden = false;
+  toastTimer = setTimeout(() => (notice.hidden = true), 3500);
 }
 function theme() {
   document.documentElement.classList.toggle(
@@ -175,17 +179,30 @@ function theme() {
   );
 }
 matchMedia("(prefers-color-scheme:dark)").onchange = theme;
+const folded = new Set();
 function navigation() {
-  let button = (n, label, idx = -1) =>
-    `<button title="${esc(idx < 0 ? label : drives[idx])}" data-n="${n}" data-d="${idx}" class="${idx < 0 ? (n === scope && !drive ? "chosen" : "") : drive === drives[idx] ? "chosen" : ""}">${icon(n)}<span>${esc(label)}</span></button>`;
-  let group = (name, keys) =>
-    '<div class="group">' + name + "</div>" + keys.map((k) => button(k, labels[k])).join("");
+  const button = (n, label, idx = -1) => {
+    const current = idx < 0 ? n === scope && !drive : drive === drives[idx];
+    const letter = idx >= 0 && /^[a-z]:\\$/i.test(drives[idx]) ? drives[idx].slice(0, 2) : "";
+    return `<button title="${esc(idx < 0 ? label : drives[idx])}" aria-label="${esc(label)}" data-n="${n}" data-d="${idx}"
+      ${letter ? `data-letter="${letter}"` : ""} ${current ? 'class="chosen" aria-current="true"' : ""}>${icon(n)}<span>${esc(label)}</span></button>`;
+  };
+  const list = (keys) => keys.map((k) => button(k, labels[k])).join("");
+  const types = ["doc", "image", "video", "music", "archive", "code", "app"];
+  const group = (id, label, items, active) => {
+    if (active) folded.delete(id);
+    return `<button class="group" aria-controls="${id}" aria-expanded="${!folded.has(id)}">${label}${icon("down")}</button>
+      <div class="navItems" id="${id}">${items}</div>`;
+  };
   $("nav").innerHTML =
-    group("资料库", ["all", "recent", "stars", "folder"]) +
-    group("文件类型", ["doc", "image", "video", "music", "archive", "code", "app"]) +
-    (readonly ? "" : '<div class="group">位置</div>') +
-    drives.map((d, i) => button("drive", driveLabel(d), i)).join("");
-  document.querySelector("h1").textContent = drive ? driveLabel(drive) : labels[scope];
+    list(["all", "recent", "stars", "folder"]) +
+    group("types", "文件类型", list(types), types.includes(scope)) +
+    (drives.length ? group("locations", "位置", drives.map((d, i) => button("drive", driveLabel(d), i)).join(""), drive) : "");
+  const name = drive ? driveLabel(drive) : labels[scope];
+  $("scope").textContent = name;
+  $("scope").title = drive || name;
+  input.placeholder = !drive && scope === "all" ? "搜索文件或文件夹" : "在“" + name + "”中搜索";
+  input.setAttribute("aria-label", "搜索 · " + name);
   $("prev").disabled = historyPos <= 0;
   $("next").disabled = historyPos >= historyList.length - 1;
 }
@@ -204,17 +221,24 @@ function go(n, d = "", record = true) {
 }
 $("nav").onclick = (e) => {
   const b = e.target.closest("button");
-  if (b) {
-    go(+b.dataset.d < 0 ? b.dataset.n : "all", drives[+b.dataset.d] || "");
-    dismissDrawer();
+  if (!b) return;
+  if (b.classList.contains("group")) {
+    const section = b.getAttribute("aria-controls");
+    if (folded.has(section)) folded.delete(section);
+    else folded.add(section);
+    b.setAttribute("aria-expanded", String(!folded.has(section)));
+    return;
   }
+  go(+b.dataset.d < 0 ? b.dataset.n : "all", drives[+b.dataset.d] || "");
+  dismissDrawer();
+  input.focus();
 };
 function move(dir) {
   if (historyList[historyPos + dir]) go(...historyList[(historyPos += dir)], false);
 }
 $("prev").onclick = () => move(-1);
 $("next").onclick = () => move(1);
-const compact = matchMedia("(max-width: 700px)");
+const compact = matchMedia("(max-width: 715px)");
 let manualMini = false;
 function layoutSidebar() {
   const mini = compact.matches || manualMini;
@@ -264,17 +288,24 @@ function header() {
     )
     .join("");
   const a = Object.keys(opts).filter((k) => opts[k]);
-  $("filters").classList.toggle("on", !!a.length || !!prefs.exclude.suffixes.length);
+  const excluded = prefs.exclude.suffixes.length;
+  $("filters").classList.toggle("on", !!a.length);
+  $("filters").classList.toggle("has-rules", !!excluded);
+  $("filters").title = excluded ? "筛选 · 已排除 " + excluded + " 种后缀" : "筛选";
+  $("filters").setAttribute("aria-label", $("filters").title);
   $("active").innerHTML = a
-    .map((k) => `<button data-remove="${k}">${filterLabels[k]}${icon("close")}</button>`)
+    .map((k) => `<button data-remove="${k}" title="移除${filterLabels[k]}" aria-label="移除${filterLabels[k]}">
+        <span>${filterLabels[k]}</span><span class="short">${shortFilters[k]}</span>${icon("close")}</button>`)
     .join("");
   searchControls();
 }
 function searchControls() {
-  $("clear").hidden = !input.value;
-  $("hint").hidden = !!input.value;
+  const filled = !!input.value;
+  if ($("clear").hidden === filled) $("clear").hidden = !filled;
+  if ($("hint").hidden !== filled) $("hint").hidden = filled;
 }
 const filterLabels = { case: "区分大小写", path: "匹配完整路径", regex: "正则表达式" };
+const shortFilters = { case: "大小写", path: "路径", regex: "正则" };
 $("active").onclick = (e) => {
   const b = e.target.closest("button[data-remove]");
   if (b) {
@@ -294,12 +325,13 @@ function query(typing = false) {
   if (!ready) return;
   lastText = input.value;
   queryStart = performance.now();
-  pop.hidden = true;
+  closeMenu();
   id++;
   waiting = true;
   error = "";
   selected = -1;
   manualSelection = "";
+  selectionPending = false;
   count = 0;
   pages.clear();
   pending.clear();
@@ -324,14 +356,16 @@ function query(typing = false) {
     stars: scope === "stars" ? prefs.stars : [],
   });
 }
-input.oncompositionstart = () => (composing = true);
-input.oncompositionend = () => {
+input.addEventListener("compositionstart", () => {
+  composing = true;
+});
+input.addEventListener("compositionend", () => {
   composing = false;
   if (input.value !== lastText) query(true);
-};
-input.oninput = () => {
-  if (!composing && input.value !== lastText) query(true);
-};
+});
+input.addEventListener("input", (e) => {
+  if (!composing && !e.isComposing && input.value !== lastText) query(true);
+});
 function focus() {
   input.focus();
   input.select();
@@ -342,11 +376,27 @@ function clear() {
   query();
 }
 $("clear").onclick = clear;
+$("searchbox").onclick = (e) => {
+  if (!e.target.closest("button, input")) input.focus();
+};
 function request(i) {
   let start = Math.floor(i / 160) * 160;
   if (i < 0 || i >= count || pending.has(start) || pages.has(start)) return;
   pending.add(start);
   send("page", { id, row: start });
+}
+// The search engine includes parser diagnostics and the original expression.
+// Only show an actionable reason in the results pane.
+function searchError(message) {
+  if (typeof message !== "string") return "未能完成搜索，请稍后重试。";
+  if (message.startsWith("正则表达式无效")) {
+    if (/unclosed group|unopened group/.test(message)) return "正则表达式的圆括号没有配对。";
+    if (/unclosed character class/.test(message)) return "正则表达式缺少右方括号 ]。";
+    return "正则表达式无效，请检查括号、转义符和重复次数。";
+  }
+  if (message.startsWith("未知单位")) return "大小单位请使用 KB、MB、GB 或 TB。";
+  if (message.startsWith("请输入文件大小")) return "请输入文件大小，例如 size:>10mb。";
+  return "未能完成搜索，请检查搜索条件后重试。";
 }
 function receive(v) {
   switch (v.type) {
@@ -368,6 +418,7 @@ function receive(v) {
         if (Array.isArray(v.prefs.stars)) prefs.stars = v.prefs.stars.filter(x => typeof x === "string");
         if (["auto", "light", "dark"].includes(v.prefs.theme)) prefs.theme = v.prefs.theme;
       }
+      if (drives.length && innerHeight < 610) folded.add("types");
       ready = true;
       theme();
       go("all");
@@ -393,7 +444,7 @@ function receive(v) {
     case "error":
       if (id !== v.id) return;
       waiting = false;
-      error = v.msg;
+      error = searchError(v.msg);
       count = 0;
       paint();
       break;
@@ -408,7 +459,10 @@ function receive(v) {
       selected = count ? Math.min(Math.max(selected, 0), count - 1) : -1;
       pages.set(v.start, v.rows);
       pending.delete(v.start);
-      if (manualSelection && selected >= v.start && selected < v.start + v.rows.length) {
+      if (selectionPending && get(selected)) {
+        manualSelection = pathOf(get(selected));
+        selectionPending = false;
+      } else if (manualSelection && selected >= v.start && selected < v.start + v.rows.length) {
         let pos = v.rows.findIndex((row) => pathOf(row) === manualSelection);
         if (pos >= 0) selected = v.start + pos;
         else {
@@ -435,18 +489,25 @@ function status() {
   progress.textContent = problem ? "索引提示" :
     opening ? (readonly ? "打开清单…" : "读取索引…") :
     state.upgrading ? "升级索引中…" :
-    state.busy && !state.cache ? (state.scanned ? "已收录 " + fmt(state.scanned) + " 项" : "首次建库…") :
-    (readonly ? "离线清单 " : "已索引 ") + fmt(state.count) + " 项";
-  progress.title = state.upgrading ? "正在核对文件属性，完成后将保存新版索引" : state.checking ? "正在后台同步离线变化，点击查看索引状态" :
-    state.building ? "正在后台优化搜索，点击查看索引状态" : "查看索引状态";
-  $("refresh").disabled = !!(state.busy || state.restoring);
+    state.busy ? (state.cache ? "同步中…" : state.scanned ? "正在索引…" : "首次建库…") :
+    readonly ? "离线清单" : "索引就绪";
+  progress.title = (state.upgrading ? "正在升级索引" : state.checking ? "正在同步离线变化" :
+    state.building ? "正在优化搜索" : readonly ? "离线清单" : "本地索引") +
+    " · " + fmt(state.count) + " 项，点击查看详情";
+  progress.setAttribute("aria-label", progress.title);
+  if (modal.open && $("index-info")) renderIndexInfo();
   $("total").hidden = !count && !!(opening || state.busy || waiting);
 }
 function empty() {
-  $("empty").hidden = count > 0;
-  if (count) return;
-  let msg = error
+  if (count) {
+    if (!$("empty").hidden) $("empty").hidden = true;
+    return;
+  }
+  $("empty").hidden = false;
+  const failedList = readonly && !state.busy && state.issues.length;
+  const msg = error
     ? ["检查搜索条件", error]
+    : failedList ? ["无法读取清单", "请检查 EFU 文件是否可用，再重新读取。"]
     : state.restoring || (readonly && state.busy)
       ? [readonly ? "正在打开文件清单" : "正在读取本地索引", "可以先输入关键词"]
     : state.busy && !state.cache
@@ -458,37 +519,64 @@ function empty() {
         : ["没有匹配的项目", prefs.exclude.suffixes.length
             ? "试试其他关键词，或在「筛选」中调整「排除文件后缀」。"
             : "试试其他关键词、文件类型或搜索范围。"];
-  $("empty").innerHTML =
-    icon(error ? "info" : scope === "stars" ? "stars" : "search") +
-    "<b>" +
-    msg[0] +
-    "</b><span>" +
-    esc(msg[1]) +
-    "</span>";
+  const action = error ? "修改搜索条件" : failedList ? "重新读取清单" : waiting || state.busy && !state.cache ? "" :
+    input.value ? "清空搜索" : scope !== "all" || drive ? "查看全部项目" :
+    prefs.exclude.suffixes.length ? "调整排除规则" : "";
+  $("empty").innerHTML = icon(error || failedList ? "info" : scope === "stars" ? "stars" : "search") +
+    `<b>${msg[0]}</b><span>${esc(msg[1])}</span>` +
+    (action ? `<button>${action}</button>` : "");
 }
+$("empty").onclick = (e) => {
+  if (!e.target.closest("button")) return;
+  if (error) focus();
+  else if (readonly && state.issues.length) rebuild();
+  else if (input.value) clear();
+  else if (scope !== "all" || drive) go("all");
+  else exclusions();
+};
 // Keep the visible rows and their icon nodes alive between searches.
 // Measure the viewport on resize, not after every DOM write.
-let viewportHeight = 0, scrollOffset = 0, showingTiles = false;
+let viewportHeight = 0, viewportWidth = 0, scrollOffset = 0, showingTiles = false;
 const rows = [], iconTemplates = new Map();
-function updateRow(slot, i, r, top) {
-  let row = rows[slot];
-  if (!row) {
-    const el = document.createElement("div");
-    el.innerHTML = '<span class="filename"><span class="label"></span><i class="markStar" hidden>' +
-      icon("stars") + '</i></span><span></span><span></span><span class="num"></span>';
-    const [file, path, modified, size] = el.children;
-    // Reuse text nodes between results, including while typing a prefix.
-    const text = (cell) => cell.appendChild(document.createTextNode(""));
-    row = { el, file, label: text(file.firstChild), star: file.lastChild,
-      path: text(path), modified: text(modified), size: text(size) };
-    rows.push(row);
+// Keep the suffix readable without measuring the row or adding HTML while typing.
+function extension(name, kind) {
+  const dot = name.lastIndexOf(".");
+  return kind !== "folder" && dot > 0 && dot < name.length - 1 ? name.slice(dot) : "";
+}
+function makeRow() {
+  const el = document.createElement("div");
+  el.setAttribute("role", "option");
+  const star = '<i class="markStar" hidden>' + icon("stars") + "</i>";
+  const text = (cell) => cell.appendChild(document.createTextNode(""));
+  if (showingTiles) {
+    el.innerHTML = '<span class="label"></span>' + star;
+    return { el, file: el, label: text(el.firstChild), star: el.lastChild };
   }
+  el.innerHTML = '<span class="filename"><span class="label"><span></span><span></span></span>' +
+    star + '</span><span></span><span></span><span class="num"></span>';
+  const [file, path, modified, size] = el.children;
+  const [stem, suffix] = file.firstChild.children;
+  return { el, file, label: text(stem), suffix: text(suffix), star: file.lastChild,
+    path: text(path), modified: text(modified), size: text(size) };
+}
+function updateRow(slot, i, r, top) {
+  const row = rows[slot] ??= makeRow();
   const el = row.el;
-  const cls = "row cols" + (i % 2 ? " zebra" : "") + (i === selected ? " selected" : "");
-  if (el.className !== cls) el.className = cls;
+  const cls = (showingTiles ? "tile" : "row cols") + (i === selected ? " selected" : "");
+  if (el.className !== cls) {
+    el.className = cls;
+    el.setAttribute("aria-selected", String(i === selected));
+  }
   if (row.index !== i) {
     el.dataset.i = i;
+    el.id = "result-" + i;
     row.index = i;
+  }
+  if (showingTiles && (row.cols !== cols || row.col !== i % cols)) {
+    row.cols = cols;
+    row.col = i % cols;
+    el.style.width = 100 / cols + "%";
+    el.style.left = (row.col * 100) / cols + "%";
   }
   if (row.top !== top) {
     el.style.top = top + "px";
@@ -500,47 +588,67 @@ function updateRow(slot, i, r, top) {
     const [name, path, kind, size, time] = r;
     const key = fileIconKey(r);
     if (key !== row.key) {
-      let template = iconTemplates.get(key);
-      if (!template) {
-        const holder = document.createElement("template");
-        holder.innerHTML = fileIcon(r);
-        template = holder.content.firstElementChild;
-        if (iconTemplates.size >= 192) iconTemplates.clear();
-        iconTemplates.set(key, template);
+      // All non-folder icons use the same paper shape. Reuse it when a
+      // search changes the type at this position instead of cloning a tree.
+      if (row.svg && key !== "folder" && row.key !== "folder") {
+        row.svg.setAttribute("class", "fileicon f-" + key);
+        row.svg.lastElementChild.setAttribute("d", marks[key] || "");
+      } else {
+        let template = iconTemplates.get(key);
+        if (!template) {
+          const holder = document.createElement("template");
+          holder.innerHTML = fileIcon(r);
+          template = holder.content.firstElementChild;
+          iconTemplates.set(key, template);
+        }
+        const svg = template.cloneNode(true);
+        if (row.svg) row.svg.replaceWith(svg);
+        else row.file.prepend(svg);
+        row.svg = svg;
       }
-      const svg = template.cloneNode(true);
-      if (row.svg) row.svg.replaceWith(svg);
-      else row.file.prepend(svg);
-      row.svg = svg;
       row.key = key;
     }
     const prev = row.value;
     if (prev?.[0] !== name || prev?.[1] !== path) el.title = path + name;
-    if (prev?.[0] !== name) row.label.data = name;
-    if (prev?.[1] !== path) row.path.data = briefPath(path);
-    if (prev?.[4] !== time) row.modified.data = date(time);
-    if (prev?.[2] !== kind || prev?.[3] !== size)
-      row.size.data = kind === "folder" ? "—" : bytes(size);
+    if (showingTiles) {
+      if (prev?.[0] !== name) row.label.data = name;
+    } else {
+      if (prev?.[0] !== name || prev?.[2] !== kind) {
+        const ext = extension(name, kind);
+        row.label.data = ext ? name.slice(0, -ext.length) : name;
+        if (row.suffix.data !== ext) row.suffix.data = ext;
+      }
+      if (prev?.[1] !== path) row.path.data = briefPath(path);
+      if (prev?.[4] !== time) row.modified.data = date(time);
+      if (prev?.[2] !== kind || prev?.[3] !== size)
+        row.size.data = kind === "folder" ? "—" : bytes(size);
+    }
     row.value = r;
   }
   if (el.parentNode !== space) space.append(el);
 }
 function paint() {
   if (!viewportHeight) viewportHeight = scrollBox.clientHeight;
-  cols = prefs.grid ? Math.max(1, Math.floor(space.clientWidth / 116)) : 1;
+  if (prefs.grid && !viewportWidth) viewportWidth = space.clientWidth;
+  cols = prefs.grid ? Math.max(1, Math.floor(viewportWidth / 116)) : 1;
   step = prefs.grid ? 120 : 36;
   const height = Math.ceil(count / cols) * step;
   const viewport = Math.max(0, viewportHeight - 10);
   scale = Math.max(1, (height - viewport) / (15000000 - viewport));
   space.style.height = Math.min(15000000, height) + "px";
   const position = Math.min(scrollOffset, Math.max(0, Math.min(height, 15000000) - viewport));
-  const start = Math.max(0, Math.floor((position * scale) / step) - 2) * cols;
-  const end = Math.min(count, start + (Math.ceil(viewportHeight / step) + 6) * cols);
+  // Cover the partially visible last row. At rest on the first page there
+  // are no preceding rows to prefetch. Keep a small buffer during scrolling.
+  const offset = position * scale;
+  const start = Math.max(0, Math.floor(offset / step) - 2) * cols;
+  const below = position ? 2 : 0;
+  const end = Math.min(count, (Math.ceil((offset + viewportHeight) / step) + below) * cols);
   if (prefs.grid !== showingTiles) {
     space.replaceChildren();
+    rows.length = 0;
     showingTiles = prefs.grid;
   }
-  let html = "", used = 0;
+  let used = 0;
   for (let i = start; i < end; i++) {
     const r = get(i);
     if (!r) {
@@ -548,80 +656,122 @@ function paint() {
       continue;
     }
     const top = Math.floor(i / cols) * step - Math.round(position * (scale - 1));
-    if (!prefs.grid) {
-      updateRow(used++, i, r, top);
-      continue;
-    }
-    const style = `top:${top}px;width:${100 / cols}%;left:${((i % cols) * 100) / cols}%`;
-    html += `<div data-i="${i}" class="tile${i === selected ? " selected" : ""}" style="${style}" title="${esc(pathOf(r))}">${fileIcon(r)}<span class="label">${esc(r[0])}</span></div>`;
+    updateRow(used++, i, r, top);
   }
-  if (prefs.grid) space.innerHTML = html;
-  else while (space.childElementCount > used) space.lastElementChild.remove();
-  $("total").textContent = fmt(count) + " 个项目";
-  $("total").hidden = !count && !!(state.restoring || state.busy || waiting);
+  while (space.childElementCount > used) space.lastElementChild.remove();
+  const total = fmt(count) + " 个项目";
+  if ($("total").textContent !== total) $("total").textContent = total;
+  const hideTotal = !count && !!(state.restoring || state.busy || waiting);
+  if ($("total").hidden !== hideTotal) $("total").hidden = hideTotal;
   empty();
   updateSelection();
 }
+let inspected, inspectedStar;
 function updateSelection() {
-  let r = get(selected);
-  $("crumb").textContent = r ? briefPath(r[1]) + r[0] : "";
-  $("crumb").title = r ? pathOf(r) : "";
-  if (!prefs.detail) return;
-  $("inspector").innerHTML = !r
-    ? ""
-    : fileIcon(r) +
-      "<b>" +
-      esc(r[0]) +
-      "</b>" +
-      [
-        ["种类", labels[r[2]]],
-        ["大小", r[2] === "folder" ? "—" : bytes(r[3])],
-        ["修改日期", date(r[4])],
-        ["所在位置", esc(r[1])],
-      ]
-        .map(([k, v]) => "<small>" + k + "</small><p>" + v + "</p>")
-        .join("") +
-      `<div class="pair"><button class="primary" data-act="open">打开</button><button class="flat" data-act="reveal">定位</button></div>`;
+  const r = get(selected);
+  const active = $("result-" + selected);
+  if (active) {
+    if (scrollBox.getAttribute("aria-activedescendant") !== active.id)
+      scrollBox.setAttribute("aria-activedescendant", active.id);
+  } else scrollBox.removeAttribute("aria-activedescendant");
+  // The status bar is quiet until the user picks a file.
+  const crumb = $("crumb");
+  if (crumb.title !== manualSelection || (!r && crumb.title)) {
+    crumb.textContent = r && manualSelection ? briefPath(r[1]) + r[0] : "";
+    crumb.title = r ? manualSelection : "";
+  }
+  const panel = $("inspector");
+  if (!prefs.detail || !r) {
+    if (inspected) panel.replaceChildren();
+    inspected = undefined;
+    return;
+  }
+  const starred = isStar(r);
+  if (inspected === r && inspectedStar === starred) return;
+  inspected = r;
+  inspectedStar = starred;
+  const starLabel = starred ? "移出收藏" : "加入收藏";
+  const ext = extension(r[0], r[2]);
+  const info = [ext ? ext.slice(1).toUpperCase() : labels[r[2]], r[2] === "folder" ? "" : bytes(r[3])].filter(Boolean).join(" · ");
+  panel.innerHTML = `
+    <div class="fileActions">
+      <button data-act="properties" title="完整信息" aria-label="完整信息">${icon("info")}</button>
+      <button data-act="star" title="${starLabel} (Ctrl+D)" aria-label="${starLabel}" aria-pressed="${starred}">${icon("stars")}</button>
+      <button data-act="info" title="关闭详情" aria-label="关闭详情">${icon("close")}</button>
+    </div>
+    <div class="fileIntro">${fileIcon(r)}
+      <div><b title="${esc(r[0])}">${esc(r[0])}</b><small>${esc(info)}</small></div>
+    </div>
+    <dl>
+      <dt>修改日期</dt><dd>${date(r[4])}</dd>
+      <dt>所在位置</dt><dd title="${esc(r[1])}">${esc(r[1])}</dd>
+    </dl>
+    <div class="actions">${readonly ? "" :
+      '<button class="primary" data-act="open">打开</button><button class="flat" data-act="reveal">定位</button>'}
+      <button class="flat" data-act="copy" title="复制完整路径" aria-label="复制完整路径">${icon("copy")}${readonly ? "复制路径" : ""}</button>
+    </div>`;
+  panel.scrollTop = 0;
 }
 let raf;
 scrollBox.onscroll = () => {
   scrollOffset = scrollBox.scrollTop;
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(paint);
-  pop.hidden = true;
+  closeMenu();
 };
-new ResizeObserver(() => {
+function revealSelection() {
+  const top = Math.floor(selected / cols) * step;
+  const offset = scrollBox.scrollTop * scale;
+  const available = Math.max(0, viewportHeight - 10);
+  if (top < offset) scrollBox.scrollTop = Math.floor(top / scale);
+  else if (top + step > offset + available)
+    scrollBox.scrollTop = Math.ceil((top + Math.min(0, step - available)) / scale);
+}
+function resizeResults() {
+  // Preserve the visible item, not its old pixel offset. A view change can
+  // alter all three of the column count, row height and scroll scale.
+  const topIndex = Math.floor(scrollOffset * scale / step) * cols;
+  const cursor = Math.floor(selected / cols) * step - scrollOffset * scale;
+  const visible = selected >= 0 && cursor + step > 0 && cursor < viewportHeight - 5;
+  const oldCols = cols, oldStep = step;
   viewportHeight = scrollBox.clientHeight;
+  viewportWidth = space.clientWidth;
   scrollOffset = scrollBox.scrollTop;
   paint();
-}).observe(scrollBox);
+  if (!count || waiting) return;
+  if (visible) revealSelection();
+  else if (oldCols !== cols || oldStep !== step)
+    scrollBox.scrollTop = Math.floor(Math.floor(topIndex / cols) * step / scale);
+  if (scrollBox.scrollTop !== scrollOffset) {
+    scrollOffset = scrollBox.scrollTop;
+    paint();
+  }
+}
+new ResizeObserver(resizeResults).observe(scrollBox);
 function select(n, jump = true) {
   if (!count || waiting) return;
   selected = Math.max(0, Math.min(n, count - 1));
-  let top = (Math.floor(selected / cols) * step) / scale;
-  if (jump) {
-    if (top < scrollBox.scrollTop) scrollBox.scrollTop = Math.floor(top);
-    else if (top + step / scale > scrollBox.scrollTop + (scrollBox.clientHeight - 10) / scale)
-      scrollBox.scrollTop = Math.ceil(top + (step - scrollBox.clientHeight + 10) / scale);
-  }
-  space.querySelector(".selected")?.classList.remove("selected");
-  space.querySelector('[data-i="' + selected + '"]')?.classList.add("selected");
+  if (jump) revealSelection();
+  const previous = space.querySelector(".selected"), next = $("result-" + selected);
+  previous?.classList.remove("selected");
+  previous?.setAttribute("aria-selected", "false");
+  next?.classList.add("selected");
+  next?.setAttribute("aria-selected", "true");
   request(selected);
-  manualSelection = get(selected) ? pathOf(get(selected)) : "";
+  selectionPending = !get(selected);
+  manualSelection = selectionPending ? "" : pathOf(get(selected));
   updateSelection();
 }
 function view(grid) {
   prefs.grid = grid;
   header();
-  paint();
-  select(selected);
+  resizeResults();
   save();
 }
 function inspect() {
   prefs.detail = !prefs.detail;
   header();
-  paint();
-  select(selected);
+  resizeResults();
   save();
 }
 $("list").onclick = () => view(false);
@@ -629,7 +779,7 @@ $("grid").onclick = () => view(true);
 $("detail").onclick = inspect;
 
 function act(verb) {
-  pop.hidden = true;
+  closeMenu();
   const r = get(selected);
   if (!r || waiting || composing || (manualSelection && manualSelection !== pathOf(r))) return;
   const path = pathOf(r);
@@ -643,6 +793,7 @@ function act(verb) {
   }
   if (verb === "info") inspect();
   if (verb === "copy" || verb === "name") {
+    const previous = document.activeElement;
     const box = document.createElement("textarea");
     box.value = verb === "copy" ? path : r[0];
     box.style.cssText = "position:fixed;left:-9999px";
@@ -650,6 +801,7 @@ function act(verb) {
     box.select();
     let ok = document.execCommand("copy");
     box.remove();
+    previous?.focus({ preventScroll: true });
     toast(ok ? "已复制到剪贴板" : "复制失败");
   }
   if (verb === "reveal" || verb === "open") send(verb, { id, row: selected, path });
@@ -658,25 +810,74 @@ space.onmousedown = (e) => {
   let el = e.target.closest("[data-i]");
   if (el) {
     scrollBox.focus({ preventScroll: true });
-    select(+el.dataset.i, false);
+    select(+el.dataset.i, e.button === 0);
   }
 };
 space.ondblclick = (e) => {
   if (e.target.closest("[data-i]")) act("open");
 };
-$("inspector").onclick = (e) => act(e.target.closest("button")?.dataset.act);
-function menu(x, y, html, cb) {
+$("inspector").onclick = (e) => {
+  const key = e.target.closest("button")?.dataset.act;
+  if (key === "properties" && inspected) {
+    const r = inspected;
+    dialog("项目信息", `<dl class="properties">
+      <dt>名称</dt><dd>${esc(r[0])}</dd>
+      <dt>大小</dt><dd>${r[2] === "folder" ? "—" : bytes(r[3])}</dd>
+      <dt>修改日期</dt><dd>${date(r[4])}</dd>
+      <dt>所在位置</dt><dd>${esc(r[1])}</dd></dl>`);
+  } else if (key === "info") {
+    inspect();
+    scrollBox.focus({ preventScroll: true });
+  } else if (key) act(key);
+};
+let menuOwner;
+function closeMenu(restore = false) {
+  if (pop.hidden) return;
+  pop.hidden = true;
+  menuOwner?.setAttribute("aria-expanded", "false");
+  if (restore) menuOwner?.focus({ preventScroll: true });
+  menuOwner = undefined;
+}
+function menu(x, y, html, cb, owner) {
+  if (owner && owner === menuOwner && !pop.hidden) return closeMenu(true);
+  closeMenu();
+  hideSnap();
+  menuOwner = owner;
+  owner?.setAttribute("aria-expanded", "true");
   pop.innerHTML = html;
   pop.hidden = false;
-  pop.style.left = Math.max(6, Math.min(x, innerWidth - pop.offsetWidth - 9)) + "px";
-  pop.style.top = Math.max(6, Math.min(y, innerHeight - pop.offsetHeight - 9)) + "px";
+  pop.scrollTop = 0;
+  const anchor = owner?.getBoundingClientRect();
+  const left = anchor ? anchor.right - pop.offsetWidth : x;
+  const top = anchor ? anchor.bottom + 6 : y;
+  pop.style.left = Math.max(6, Math.min(left, innerWidth - pop.offsetWidth - 8)) + "px";
+  pop.style.top = Math.max(6, Math.min(top, innerHeight - pop.offsetHeight - 8)) + "px";
   pop.onclick = (e) => {
-    let key = e.target.closest("button")?.dataset.key;
-    if (key) {
-      pop.hidden = true;
-      cb(key);
-    }
+    const key = e.target.closest("button")?.dataset.key;
+    if (!key) return;
+    closeMenu(true);
+    cb(key);
   };
+}
+function menuKey(e) {
+  if (pop.hidden) return false;
+  const items = [...pop.querySelectorAll("button:enabled")];
+  const i = items.indexOf(document.activeElement);
+  switch (e.key) {
+    case "ArrowDown": items[(i + 1) % items.length]?.focus(); break;
+    case "ArrowUp": items[(i <= 0 ? items.length : i) - 1]?.focus(); break;
+    case "Home": items[0]?.focus(); break;
+    case "End": items.at(-1)?.focus(); break;
+    case "Escape": closeMenu(true); break;
+    case "Tab": closeMenu(true); return false;
+    case "Enter": case " ":
+      if (i >= 0) items[i].click();
+      else closeMenu(true);
+      break;
+    default: return false;
+  }
+  e.preventDefault();
+  return true;
 }
 const item = (k, i, n, hot = "") =>
   `<button data-key="${k}">${icon(i)}${n}<small>${hot}</small></button>`;
@@ -689,9 +890,8 @@ space.oncontextmenu = (e) => {
   menu(
     e.clientX,
     e.clientY,
-    item("open", "open", "打开", "Enter") +
-      item("reveal", "folder", "在资源管理器中显示", "Ctrl ↵") +
-      "<hr>" +
+    (readonly ? "" : item("open", "open", "打开", "Enter") +
+      item("reveal", "folder", "在资源管理器中显示", "Ctrl ↵") + "<hr>") +
       item("copy", "copy", "复制完整路径", "Ctrl ⇧ C") +
       item("name", "doc", "复制名称") +
       "<hr>" +
@@ -701,14 +901,12 @@ space.oncontextmenu = (e) => {
   );
 };
 $("filters").onclick = () => {
-  let b = $("filters").getBoundingClientRect();
   menu(
-    b.right - 215,
-    b.bottom + 6,
-    '<div class="group">匹配方式</div>' +
-      Object.keys(opts)
-        .map((k) => item(k, opts[k] ? "check" : "none", filterLabels[k]))
-        .join("") +
+    0, 0,
+    Object.entries({path: "folder", case: "matchCase", regex: "regex"})
+      .map(([k, symbol]) =>
+        `<button data-key="${k}" aria-pressed="${opts[k]}">${icon(symbol)}${filterLabels[k]}${opts[k] ? icon("check") : ""}</button>`)
+      .join("") +
       "<hr>" +
       item("exclude", "exclude", "排除文件后缀…", prefs.exclude.suffixes.length || "") +
       item("reset", "refresh", "重置本次筛选"),
@@ -723,22 +921,26 @@ $("filters").onclick = () => {
       }
       input.focus();
     },
+    $("filters"),
   );
 };
 document.addEventListener(
   "mousedown",
   (e) => {
-    if (!pop.contains(e.target)) pop.hidden = true;
+    if (!pop.contains(e.target) && !menuOwner?.contains(e.target)) closeMenu();
   },
   true,
 );
 function dialog(title, body) {
   dismissDrawer();
-  pop.hidden = true;
+  closeMenu();
   hideSnap();
-  modal.innerHTML = `<button class="small" aria-label="关闭" id="dismiss">${icon("close")}</button><h2>${title}</h2>${body}`;
+  modal.innerHTML = `<div class="modalHead"><h2 id="modal-title">${title}</h2>
+    <button aria-label="关闭" id="dismiss">${icon("close")}</button></div>
+    <div id="dialog-notice" role="status" hidden></div><div class="modalBody">${body}</div>`;
   $("dismiss").onclick = () => modal.close();
-  modal.showModal();
+  if (!modal.open) modal.showModal();
+  $("dismiss").focus({ preventScroll: true });
 }
 modal.onclick = (e) => {
   if (e.target === modal) {
@@ -766,13 +968,13 @@ function exclusions() {
     <form id="suffix-form">
       <div class="suffix-entry">
         <input id="suffix-input" type="text" placeholder="例如 .git、.tmp、.log" spellcheck="false"
-          aria-label="要排除的文件后缀" aria-describedby="suffix-tip" autocomplete="off" maxlength="4096">
+          aria-label="要排除的文件后缀" aria-describedby="suffix-tip suffix-error" autocomplete="off" maxlength="4096">
         <button id="suffix-add" class="flat" type="submit">添加</button>
       </div>
-      <p id="suffix-tip">可输入多个后缀，用空格或逗号分隔。匹配不区分大小写。</p>
+      <p id="suffix-tip">用空格或逗号分隔，不区分大小写。</p>
       <div id="suffix-error" role="alert" hidden></div>
       <div id="suffix-list" aria-label="已选后缀" aria-live="polite"></div>
-      <label class="pair" id="suffix-folders-label">同时隐藏同后缀的文件夹及其内容
+      <label class="pair" id="suffix-folders-label">同时隐藏匹配的文件夹及其内容
         <input type="checkbox" id="suffix-folders">
       </label>
       <p id="suffix-note"></p>
@@ -787,13 +989,13 @@ function exclusions() {
   folders.checked = prefs.exclude.folders;
   function hint() {
     $("suffix-note").textContent = folders.checked
-      ? "例如，.git 会隐藏项目中的 .git 目录，保留 .gitignore 文件。"
+      ? "例如，隐藏 .git 目录，保留 .gitignore 文件。"
       : "仅隐藏匹配的文件。文件夹和其中的其他文件仍会显示。";
   }
   function validate() {
     const bad = suffixTokens(field.value).includes(null);
     errorBox.hidden = !bad;
-    errorBox.textContent = bad ? "请输入有效的后缀，例如 .git 或 .tar.gz。请勿输入路径。" : "";
+    errorBox.textContent = bad ? "请填写后缀，如 .git 或 .tar.gz，不能包含路径。" : "";
     field.setAttribute("aria-invalid", String(bad));
     $("suffix-add").disabled = !field.value.trim() || bad;
     $("suffix-clear").disabled = !draft.size && !field.value;
@@ -853,13 +1055,11 @@ function settings() {
   dialog(
     "偏好设置",
     `<label class="pair">外观<select id="appearance"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
- <label class="pair">拼音及首字母匹配<input id="py" type="checkbox"></label>
- <p>输入至少两个英文字母，例如用 baogao 或 bg 搜索“报告”。</p><hr>
- <button id="edit-exclusions">排除文件后缀<span>${esc(suffixSummary()) || "未设置"}</span>${icon("next")}</button><hr>
- <div class="pair">全局唤起<kbd>${hotkey ? "Ctrl + Alt + Space" : "快捷键不可用"}</kbd></div>
- <p>悬停最大化按钮可选择贴靠布局。最小化后可点击托盘图标恢复窗口。</p><hr>
- <div class="pair"><span class="identity"><i aria-hidden="true">${$("brand").innerHTML.replace(/(id="|url\(#)/g, "$1about-")}</i>关于 Focus</span><span>${esc(version)}</span></div>
- <p>文件名索引、设置和收藏仅保存在本机。按 F1 查看搜索语法及快捷键。</p>`,
+     <label class="pair"><span>拼音搜索<small>输入 baogao 或 bg 找到“报告”</small></span><input id="py" type="checkbox" role="switch"></label>
+     <button id="edit-exclusions">排除文件后缀<span>${esc(suffixSummary()) || "未设置"}</span>${icon("next")}</button>
+     <div class="pair">全局唤起<kbd>${hotkey ? "Ctrl + Alt + Space" : "快捷键不可用"}</kbd></div>
+     <div class="about"><span class="identity"><i aria-hidden="true">${$("brand").innerHTML.replace(/(id="|url\(#)/g, "$1about-")}</i>Focus ${esc(version)}</span>
+     <p>索引、设置和收藏仅保存在本机。</p></div>`,
   );
   $("edit-exclusions").onclick = exclusions;
   $("appearance").value = prefs.theme;
@@ -887,16 +1087,34 @@ function help() {
     ["D:\\ ext:zip", "特定磁盘内的压缩包"],
     ["regex:^IMG_\\d+", "正则匹配相机照片"],
   ];
+  const keys = [
+    ["聚焦搜索框", "Ctrl + F"], ["选择结果", "↑  ↓"], ["打开", "Enter"], ["在资源管理器中定位", "Ctrl + Enter"],
+    ["显示或隐藏详情", "列表中按空格"], ["加入或移出收藏", "Ctrl + D"], ["复制完整路径", "Ctrl + Shift + C"],
+    ["列表或图标视图", "Ctrl + 1 / 2"], ["后退或前进", "Alt + ← / →"], ["清空搜索", "Esc"],
+    ["刷新列表", "Ctrl + R"], ["偏好设置", "Ctrl + ,"],
+  ];
+  keys.push([readonly ? "重新读取清单" : "重建索引", "F5"]);
   dialog(
-    "搜索语法",
-    "<p>点击示例可直接搜索全部项目。</p>" +
-      samples
-        .map(
-          ([s, d], i) => `<button class="sample" data-example="${i}"><code>${esc(s)}</code>${d}</button>`,
-        )
-        .join("") +
-      "<hr><p>Ctrl R 刷新当前列表，Ctrl F 聚焦搜索框，↑ ↓ 选择结果，Enter 打开，Ctrl Enter 定位，Ctrl Shift C 复制路径。列表获得焦点时，按空格显示信息。Esc 清空搜索。</p>",
+    "搜索帮助",
+    `<div class="tabs" role="group" aria-label="帮助内容">
+      <button aria-controls="examples" aria-pressed="true">搜索语法</button>
+      <button aria-controls="shortcuts" aria-pressed="false">快捷键</button>
+    </div>
+    <div id="examples"><p>点击示例，在全部项目中搜索。</p>` +
+      samples.map(([s, d], i) =>
+        `<button class="sample" data-example="${i}"><code>${esc(s)}</code><span>${d}</span></button>`).join("") +
+    '</div><div id="shortcuts" hidden>' +
+      keys.map(([label, key]) => `<div class="keyRow">${label}<kbd>${key}</kbd></div>`).join("") +
+    "</div>",
   );
+  modal.querySelector(".tabs").onclick = (e) => {
+    const tab = e.target.closest("button");
+    if (!tab) return;
+    for (const b of modal.querySelectorAll(".tabs button")) {
+      b.setAttribute("aria-pressed", String(b === tab));
+      $(b.getAttribute("aria-controls")).hidden = b !== tab;
+    }
+  };
   modal.querySelectorAll(".sample").forEach(
     (b) =>
       (b.onclick = () => {
@@ -911,20 +1129,37 @@ function help() {
 function rebuild() {
   if (!state.busy && !state.restoring) {
     send("refresh");
-    toast("正在重新扫描，原有结果仍可搜索");
+    toast(readonly ? "正在重新读取清单" : "正在重新扫描，原有结果仍可搜索");
   }
+}
+function renderIndexInfo() {
+  $("indexed").textContent = fmt(state.count);
+  $("index-state").textContent = state.restoring ? "正在读取本地索引" : state.upgrading ? "正在升级索引，请保持应用运行" :
+    state.busy ? (readonly ? "正在打开清单" : "正在扫描") : state.checking ? "正在同步离线变化" :
+    readonly ? "只读 EFU 清单" : state.cache ? "已载入本地索引" : "扫描完成";
+  $("index-speed").textContent = state.accelerated ? "已启用" : state.building ? "创建中" : "准备中";
+  if (!readonly) $("index-skipped").textContent = fmt(state.skipped);
+  $("index-warnings").textContent = state.issues.length ?
+    (readonly ? "无法读取清单，请检查文件和读取权限。" : "无法保存本地索引，请检查可用空间与目录权限。") : "";
+  $("rebuild").disabled = !!(state.busy || state.restoring);
 }
 function indexInfo() {
   dialog(
     "索引状态",
-    `<p>${state.restoring ? "正在读取上次保存的索引" : state.upgrading ? "正在升级旧版索引" : state.busy ? (readonly ? "正在打开文件清单" : "正在扫描") : state.checking ? "正在后台同步离线变化" : state.cache ? "已载入本地索引" : "扫描完成"}，当前可搜索 ${fmt(state.count)} 个项目。</p><hr>
- ${state.upgrading ? "<p>可以继续搜索。请在首次升级完成后再退出，以便保存新版索引。</p>" : ""}
- <div class="pair">搜索范围</div><p>${readonly ? "只读 EFU 文件清单" : drives.map(esc).join("<br>")}</p>
-   <p>${state.accelerated ? "文件名快速索引已启用。" : state.building ? "正在创建文件名索引。" : "索引准备中。"}</p>
- <p>仅收录文件和文件夹的名称、路径、大小及修改时间。跳过无权限的目录、回收站及目录链接内的内容。</p>
- <p>上次扫描中无法读取的目录数为 ${fmt(state.skipped)}。${state.issues.map(esc).join(" ")}</p>
- <button class="primary" id="rebuild" ${state.busy || state.restoring ? "disabled" : ""}>重新建立索引</button>`,
+    `<div id="index-info"><div class="indexCount"><b id="indexed"></b> 个项目</div>
+      <p id="index-state"></p>
+      <dl>
+        <dt>搜索范围</dt><dd>${readonly ? "离线清单" : drives.map(esc).join("、")}</dd>
+        <dt>文件名快速索引</dt><dd id="index-speed"></dd>
+        ${readonly ? "" : '<dt>无法读取的目录</dt><dd id="index-skipped"></dd>'}
+      </dl>
+      <p id="index-warnings"></p>
+      ${readonly ? "<p>可搜索文件或复制路径。</p>" :
+        "<p>仅索引名称、路径、大小和修改时间。跳过无权限的目录、回收站和目录链接内的内容。</p>"}
+      <button class="flat" id="rebuild">${icon("refresh")}${readonly ? "重新读取清单" : "重建索引"}<kbd>F5</kbd></button>
+    </div>`,
   );
+  renderIndexInfo();
   $("rebuild").onclick = () => {
     modal.close();
     rebuild();
@@ -932,10 +1167,11 @@ function indexInfo() {
 }
 $("options").onclick = settings;
 $("help").onclick = help;
-$("refresh").onclick = rebuild;
 $("progress").onclick = indexInfo;
 document.addEventListener("keydown", (e) => {
   if (composing || e.isComposing || modal.open) return;
+  if (e.ctrlKey || e.altKey || e.key === "F1") closeMenu();
+  if (menuKey(e)) return;
   let k = e.key.toLowerCase(),
     c = e.ctrlKey;
   if (e.altKey && e.code === "Space") systemMenu(10, 43);
@@ -945,7 +1181,6 @@ document.addEventListener("keydown", (e) => {
       hideSnap();
       $("max").focus();
     } else if (document.body.classList.contains("drawer")) dismissDrawer();
-    else if (!pop.hidden) pop.hidden = true;
     else if (input.value) clear();
     else if (prefs.detail) inspect();
     else focus();
@@ -992,7 +1227,7 @@ function showSnap() {
   clearTimeout(snapTimer);
   snapTimer = 0;
   if (modal.open) return;
-  pop.hidden = true;
+  closeMenu();
   fly.hidden = false;
   $("max").setAttribute("aria-expanded", "true");
 }
@@ -1009,7 +1244,7 @@ function updateCaption(v) {
   document.body.classList.toggle("expanded", expanded);
   document.body.classList.toggle("maximized", maximized);
   $("max").setAttribute("aria-label", expanded ? "还原" : "最大化");
-  pop.hidden = true;
+  closeMenu();
 }
 
 $("max").onmouseenter = () => {
@@ -1031,7 +1266,10 @@ $("max").onkeydown = (e) => {
 fly.onmouseenter = () => clearTimeout(snapTimer);
 fly.onmouseleave = delayHide;
 fly.onfocusout = (e) => { if (!fly.contains(e.relatedTarget)) hideSnap(); };
-window.addEventListener("blur", hideSnap);
+window.addEventListener("blur", () => {
+  hideSnap();
+  closeMenu();
+});
 document.addEventListener("pointerdown", (e) => {
   if (!fly.contains(e.target)) hideSnap();
 }, true);
@@ -1071,12 +1309,11 @@ function systemMenu(x, y) {
 $("sysmenu").onclick = () => systemMenu(10, $("sysmenu").getBoundingClientRect().bottom + 5);
 $("sysmenu").ondblclick = () => send("close");
 $("more").onclick = () => {
-  const r = $("more").getBoundingClientRect();
-  menu(r.right - 205, r.bottom + 4,
+  menu(0, 0,
     item("prev", "back", "后退", "Alt + ←") + item("next", "next", "前进", "Alt + →") + "<hr>" +
     item("list", "list", "列表视图", "Ctrl + 1") + item("grid", "grid", "图标视图", "Ctrl + 2") +
     item("detail", "pane", prefs.detail ? "隐藏详情" : "显示详情", "空格") +
-    item("help", "help", "搜索语法", "F1"), (key) => $(key).click());
+    item("help", "help", "搜索帮助", "F1"), (key) => $(key).click(), $("more"));
   for (const key of ["prev", "next"]) pop.querySelector('[data-key="' + key + '"]').disabled = $(key).disabled;
 };
 document.querySelectorAll("header [title]").forEach((el) => {
@@ -1091,14 +1328,14 @@ for (const area of document.querySelectorAll(".drag")) {
   let down;
   area.oncontextmenu = (e) => {
     e.preventDefault();
-    if (!e.target.closest("button")) systemMenu(e.clientX, e.clientY);
+    if (!e.target.closest("button, #tools")) systemMenu(e.clientX, e.clientY);
   };
   area.ondblclick = (e) => {
-    if (!e.target.closest("button")) send("max");
+    if (!e.target.closest("button, #tools")) send("max");
   };
   // Wait for a real drag so a double-click isn't consumed by the native move loop.
   area.onpointerdown = (e) => {
-    if (e.button !== 0 || e.target.closest("button")) return;
+    if (e.button !== 0 || e.target.closest("button, #tools")) return;
     area.setPointerCapture(e.pointerId);
     down = [e.clientX, e.clientY];
   };

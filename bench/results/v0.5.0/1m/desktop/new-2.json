@@ -1,0 +1,1962 @@
+{
+  "version": "0.5.0",
+  "records": 1010102,
+  "sha256": "64f5806defe447336d3d9b8aacce3178d59107e579648a135445c3cf84f88125",
+  "size": [
+    1140,
+    728,
+    1
+  ],
+  "webview": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "warmup": 1,
+  "rounds": 3,
+  "attempts": 270,
+  "pause_after_result_ms": 0,
+  "p50": 1,
+  "p95": 5.5,
+  "description": "Focus 单端。按用例顺序触发 input 事件，从提交查询到首屏 DOM 更新，使用页脚计时（毫秒，保留一位小数）。不含物理按键、输入法和显示器刷新。逐次核对命中总数。",
+  "memory": {
+    "median_mib": {
+      "main_private": 18.609,
+      "main_total": 43.301,
+      "group_private": 186.656
+    },
+    "samples_bytes": [
+      {
+        "processes": 7,
+        "main_private": 19513344,
+        "main_total": 45404160,
+        "group_private": 195719168
+      },
+      {
+        "processes": 7,
+        "main_private": 19513344,
+        "main_total": 45404160,
+        "group_private": 195731456
+      },
+      {
+        "processes": 7,
+        "main_private": 19513344,
+        "main_total": 45404160,
+        "group_private": 195731456
+      },
+      {
+        "processes": 7,
+        "main_private": 19513344,
+        "main_total": 45404160,
+        "group_private": 195702784
+      },
+      {
+        "processes": 7,
+        "main_private": 19513344,
+        "main_total": 45404160,
+        "group_private": 195723264
+      },
+      {
+        "processes": 7,
+        "main_private": 19513344,
+        "main_total": 45404160,
+        "group_private": 195723264
+      },
+      {
+        "processes": 7,
+        "main_private": 19513344,
+        "main_total": 45404160,
+        "group_private": 195735552
+      }
+    ],
+    "interval_s": 0.25
+  },
+  "rows": [
+    {
+      "round": 1,
+      "index": 0,
+      "query": "backup",
+      "ms": 1.2,
+      "hits": 19100
+    },
+    {
+      "round": 1,
+      "index": 1,
+      "query": "918243",
+      "ms": 0.6,
+      "hits": 1
+    },
+    {
+      "round": 1,
+      "index": 2,
+      "query": "文",
+      "ms": 1.2,
+      "hits": 19044
+    },
+    {
+      "round": 1,
+      "index": 3,
+      "query": "309174",
+      "ms": 6.6,
+      "hits": 1
+    },
+    {
+      "round": 1,
+      "index": 4,
+      "query": "abcdef012345",
+      "ms": 1.5,
+      "hits": 0
+    },
+    {
+      "round": 1,
+      "index": 5,
+      "query": "re",
+      "ms": 2.6,
+      "hits": 93772
+    },
+    {
+      "round": 1,
+      "index": 6,
+      "query": "monito",
+      "ms": 1.2,
+      "hits": 19135
+    },
+    {
+      "round": 1,
+      "index": 7,
+      "query": "proje",
+      "ms": 0.9,
+      "hits": 19311
+    },
+    {
+      "round": 1,
+      "index": 8,
+      "query": "release",
+      "ms": 0.8,
+      "hits": 19260
+    },
+    {
+      "round": 1,
+      "index": 9,
+      "query": "*.pdf",
+      "ms": 1,
+      "hits": 55685
+    },
+    {
+      "round": 1,
+      "index": 10,
+      "query": "报告",
+      "ms": 0.9,
+      "hits": 19104
+    },
+    {
+      "round": 1,
+      "index": 11,
+      "query": "设计稿",
+      "ms": 7.2,
+      "hits": 19203
+    },
+    {
+      "round": 1,
+      "index": 12,
+      "query": ".md",
+      "ms": 1.4,
+      "hits": 27800
+    },
+    {
+      "round": 1,
+      "index": 13,
+      "query": "签收单",
+      "ms": 4.7,
+      "hits": 19037
+    },
+    {
+      "round": 1,
+      "index": 14,
+      "query": "proj",
+      "ms": 1.4,
+      "hits": 19311
+    },
+    {
+      "round": 1,
+      "index": 15,
+      "query": "预算",
+      "ms": 0.9,
+      "hits": 18940
+    },
+    {
+      "round": 1,
+      "index": 16,
+      "query": "de",
+      "ms": 1,
+      "hits": 146548
+    },
+    {
+      "round": 1,
+      "index": 17,
+      "query": ".pdf",
+      "ms": 4.9,
+      "hits": 55685
+    },
+    {
+      "round": 1,
+      "index": 18,
+      "query": "runtime",
+      "ms": 1.3,
+      "hits": 19264
+    },
+    {
+      "round": 1,
+      "index": 19,
+      "query": "报",
+      "ms": 1.1,
+      "hits": 38017
+    },
+    {
+      "round": 1,
+      "index": 20,
+      "query": "project",
+      "ms": 5.1,
+      "hits": 19311
+    },
+    {
+      "round": 1,
+      "index": 21,
+      "query": "project design",
+      "ms": 1.3,
+      "hits": 189
+    },
+    {
+      "round": 1,
+      "index": 22,
+      "query": ".exe",
+      "ms": 1,
+      "hits": 27593
+    },
+    {
+      "round": 1,
+      "index": 23,
+      "query": "不存在的条目",
+      "ms": 0.5,
+      "hits": 0
+    },
+    {
+      "round": 1,
+      "index": 24,
+      "query": "backup !data",
+      "ms": 3,
+      "hits": 18907
+    },
+    {
+      "round": 1,
+      "index": 25,
+      "query": "ext:jpg;png",
+      "ms": 1.3,
+      "hits": 111200
+    },
+    {
+      "round": 1,
+      "index": 26,
+      "query": "截图",
+      "ms": 1,
+      "hits": 19198
+    },
+    {
+      "round": 1,
+      "index": 27,
+      "query": "000037",
+      "ms": 0.9,
+      "hits": 11
+    },
+    {
+      "round": 1,
+      "index": 28,
+      "query": "sample",
+      "ms": 1.1,
+      "hits": 19210
+    },
+    {
+      "round": 1,
+      "index": 29,
+      "query": "pro",
+      "ms": 1.1,
+      "hits": 19311
+    },
+    {
+      "round": 1,
+      "index": 30,
+      "query": "invoice",
+      "ms": 6.5,
+      "hits": 19214
+    },
+    {
+      "round": 1,
+      "index": 31,
+      "query": "*.jpg",
+      "ms": 1.4,
+      "hits": 55130
+    },
+    {
+      "round": 1,
+      "index": 32,
+      "query": "img",
+      "ms": 0.8,
+      "hits": 0
+    },
+    {
+      "round": 1,
+      "index": 33,
+      "query": "file: report",
+      "ms": 2.5,
+      "hits": 18958
+    },
+    {
+      "round": 1,
+      "index": 34,
+      "query": ".dll",
+      "ms": 1,
+      "hits": 27738
+    },
+    {
+      "round": 1,
+      "index": 35,
+      "query": "7",
+      "ms": 0.9,
+      "hits": 641077
+    },
+    {
+      "round": 1,
+      "index": 36,
+      "query": "ledger",
+      "ms": 0.8,
+      "hits": 19212
+    },
+    {
+      "round": 1,
+      "index": 37,
+      "query": "project",
+      "ms": 0.8,
+      "hits": 19311
+    },
+    {
+      "round": 1,
+      "index": 38,
+      "query": "moni",
+      "ms": 0.8,
+      "hits": 19135
+    },
+    {
+      "round": 1,
+      "index": 39,
+      "query": "0",
+      "ms": 6.7,
+      "hits": 1002000
+    },
+    {
+      "round": 1,
+      "index": 40,
+      "query": "index",
+      "ms": 1,
+      "hits": 19133
+    },
+    {
+      "round": 1,
+      "index": 41,
+      "query": "pr",
+      "ms": 0.9,
+      "hits": 19311
+    },
+    {
+      "round": 1,
+      "index": 42,
+      "query": ".txt",
+      "ms": 5,
+      "hits": 55304
+    },
+    {
+      "round": 1,
+      "index": 43,
+      "query": "会议纪要",
+      "ms": 1.1,
+      "hits": 19282
+    },
+    {
+      "round": 1,
+      "index": 44,
+      "query": "search",
+      "ms": 0.8,
+      "hits": 19345
+    },
+    {
+      "round": 1,
+      "index": 45,
+      "query": "x",
+      "ms": 0.9,
+      "hits": 213713
+    },
+    {
+      "round": 1,
+      "index": 46,
+      "query": "i",
+      "ms": 0.9,
+      "hits": 559698
+    },
+    {
+      "round": 1,
+      "index": 47,
+      "query": "o",
+      "ms": 4.1,
+      "hits": 589511
+    },
+    {
+      "round": 1,
+      "index": 48,
+      "query": "report .pdf",
+      "ms": 1.5,
+      "hits": 1049
+    },
+    {
+      "round": 1,
+      "index": 49,
+      "query": "合同",
+      "ms": 1,
+      "hits": 19287
+    },
+    {
+      "round": 1,
+      "index": 50,
+      "query": "e",
+      "ms": 1,
+      "hits": 849444
+    },
+    {
+      "round": 1,
+      "index": 51,
+      "query": "config",
+      "ms": 4.5,
+      "hits": 18868
+    },
+    {
+      "round": 1,
+      "index": 52,
+      "query": "1",
+      "ms": 1.1,
+      "hits": 640959
+    },
+    {
+      "round": 1,
+      "index": 53,
+      "query": "st",
+      "ms": 0.8,
+      "hits": 56637
+    },
+    {
+      "round": 1,
+      "index": 54,
+      "query": "mo",
+      "ms": 0.8,
+      "hits": 83209
+    },
+    {
+      "round": 1,
+      "index": 55,
+      "query": ".docx",
+      "ms": 0.8,
+      "hits": 27718
+    },
+    {
+      "round": 1,
+      "index": 56,
+      "query": "meeting",
+      "ms": 5,
+      "hits": 19097
+    },
+    {
+      "round": 1,
+      "index": 57,
+      "query": "0000421",
+      "ms": 0.7,
+      "hits": 1
+    },
+    {
+      "round": 1,
+      "index": 58,
+      "query": "数据",
+      "ms": 1.1,
+      "hits": 19043
+    },
+    {
+      "round": 1,
+      "index": 59,
+      "query": "0752325",
+      "ms": 0.4,
+      "hits": 1
+    },
+    {
+      "round": 1,
+      "index": 60,
+      "query": ".csv",
+      "ms": 1,
+      "hits": 27650
+    },
+    {
+      "round": 1,
+      "index": 61,
+      "query": "monitor",
+      "ms": 5.4,
+      "hits": 19135
+    },
+    {
+      "round": 1,
+      "index": 62,
+      "query": "monit",
+      "ms": 1.1,
+      "hits": 19135
+    },
+    {
+      "round": 1,
+      "index": 63,
+      "query": ".rs",
+      "ms": 1,
+      "hits": 27659
+    },
+    {
+      "round": 1,
+      "index": 64,
+      "query": "manifest",
+      "ms": 0.8,
+      "hits": 19200
+    },
+    {
+      "round": 1,
+      "index": 65,
+      "query": "ext:png",
+      "ms": 4.1,
+      "hits": 56070
+    },
+    {
+      "round": 1,
+      "index": 66,
+      "query": "js",
+      "ms": 1.1,
+      "hits": 111052
+    },
+    {
+      "round": 1,
+      "index": 67,
+      "query": "mon",
+      "ms": 1,
+      "hits": 19135
+    },
+    {
+      "round": 1,
+      "index": 68,
+      "query": "README",
+      "ms": 0.8,
+      "hits": 19114
+    },
+    {
+      "round": 1,
+      "index": 69,
+      "query": "in",
+      "ms": 0.8,
+      "hits": 182996
+    },
+    {
+      "round": 1,
+      "index": 70,
+      "query": "项目",
+      "ms": 0.9,
+      "hits": 18934
+    },
+    {
+      "round": 1,
+      "index": 71,
+      "query": ".json",
+      "ms": 6.1,
+      "hits": 55301
+    },
+    {
+      "round": 1,
+      "index": 72,
+      "query": "ext:docx;pdf",
+      "ms": 1.1,
+      "hits": 83403
+    },
+    {
+      "round": 1,
+      "index": 73,
+      "query": "009531",
+      "ms": 0.5,
+      "hits": 12
+    },
+    {
+      "round": 1,
+      "index": 74,
+      "query": "*.txt",
+      "ms": 4.4,
+      "hits": 55304
+    },
+    {
+      "round": 1,
+      "index": 75,
+      "query": "report",
+      "ms": 1.2,
+      "hits": 18958
+    },
+    {
+      "round": 1,
+      "index": 76,
+      "query": ".mp4",
+      "ms": 0.9,
+      "hits": 27824
+    },
+    {
+      "round": 1,
+      "index": 77,
+      "query": "ab",
+      "ms": 0.7,
+      "hits": 19258
+    },
+    {
+      "round": 1,
+      "index": 78,
+      "query": "计",
+      "ms": 0.9,
+      "hits": 37974
+    },
+    {
+      "round": 1,
+      "index": 79,
+      "query": "monitor",
+      "ms": 5,
+      "hits": 19135
+    },
+    {
+      "round": 1,
+      "index": 80,
+      "query": "design",
+      "ms": 1,
+      "hits": 19327
+    },
+    {
+      "round": 1,
+      "index": 81,
+      "query": "cache",
+      "ms": 0.9,
+      "hits": 19109
+    },
+    {
+      "round": 1,
+      "index": 82,
+      "query": "02",
+      "ms": 0.9,
+      "hits": 162158
+    },
+    {
+      "round": 1,
+      "index": 83,
+      "query": "settings",
+      "ms": 5.5,
+      "hits": 19037
+    },
+    {
+      "round": 1,
+      "index": 84,
+      "query": "er",
+      "ms": 1,
+      "hits": 199751
+    },
+    {
+      "round": 1,
+      "index": 85,
+      "query": ".zip",
+      "ms": 0.9,
+      "hits": 27655
+    },
+    {
+      "round": 1,
+      "index": 86,
+      "query": ".jpg",
+      "ms": 0.8,
+      "hits": 55130
+    },
+    {
+      "round": 1,
+      "index": 87,
+      "query": "projec",
+      "ms": 4.9,
+      "hits": 19311
+    },
+    {
+      "round": 1,
+      "index": 88,
+      "query": "a",
+      "ms": 1.1,
+      "hits": 717383
+    },
+    {
+      "round": 1,
+      "index": 89,
+      "query": "customer",
+      "ms": 0.7,
+      "hits": 18976
+    },
+    {
+      "round": 2,
+      "index": 0,
+      "query": "backup",
+      "ms": 0.8,
+      "hits": 19100
+    },
+    {
+      "round": 2,
+      "index": 1,
+      "query": "918243",
+      "ms": 0.5,
+      "hits": 1
+    },
+    {
+      "round": 2,
+      "index": 2,
+      "query": "文",
+      "ms": 2.5,
+      "hits": 19044
+    },
+    {
+      "round": 2,
+      "index": 3,
+      "query": "309174",
+      "ms": 0.5,
+      "hits": 1
+    },
+    {
+      "round": 2,
+      "index": 4,
+      "query": "abcdef012345",
+      "ms": 0.3,
+      "hits": 0
+    },
+    {
+      "round": 2,
+      "index": 5,
+      "query": "re",
+      "ms": 0.8,
+      "hits": 93772
+    },
+    {
+      "round": 2,
+      "index": 6,
+      "query": "monito",
+      "ms": 0.9,
+      "hits": 19135
+    },
+    {
+      "round": 2,
+      "index": 7,
+      "query": "proje",
+      "ms": 0.9,
+      "hits": 19311
+    },
+    {
+      "round": 2,
+      "index": 8,
+      "query": "release",
+      "ms": 0.9,
+      "hits": 19260
+    },
+    {
+      "round": 2,
+      "index": 9,
+      "query": "*.pdf",
+      "ms": 0.8,
+      "hits": 55685
+    },
+    {
+      "round": 2,
+      "index": 10,
+      "query": "报告",
+      "ms": 0.9,
+      "hits": 19104
+    },
+    {
+      "round": 2,
+      "index": 11,
+      "query": "设计稿",
+      "ms": 5.6,
+      "hits": 19203
+    },
+    {
+      "round": 2,
+      "index": 12,
+      "query": ".md",
+      "ms": 1.1,
+      "hits": 27800
+    },
+    {
+      "round": 2,
+      "index": 13,
+      "query": "签收单",
+      "ms": 0.8,
+      "hits": 19037
+    },
+    {
+      "round": 2,
+      "index": 14,
+      "query": "proj",
+      "ms": 5.3,
+      "hits": 19311
+    },
+    {
+      "round": 2,
+      "index": 15,
+      "query": "预算",
+      "ms": 1.1,
+      "hits": 18940
+    },
+    {
+      "round": 2,
+      "index": 16,
+      "query": "de",
+      "ms": 0.9,
+      "hits": 146548
+    },
+    {
+      "round": 2,
+      "index": 17,
+      "query": ".pdf",
+      "ms": 0.9,
+      "hits": 55685
+    },
+    {
+      "round": 2,
+      "index": 18,
+      "query": "runtime",
+      "ms": 1,
+      "hits": 19264
+    },
+    {
+      "round": 2,
+      "index": 19,
+      "query": "报",
+      "ms": 5.5,
+      "hits": 38017
+    },
+    {
+      "round": 2,
+      "index": 20,
+      "query": "project",
+      "ms": 1.1,
+      "hits": 19311
+    },
+    {
+      "round": 2,
+      "index": 21,
+      "query": "project design",
+      "ms": 1.1,
+      "hits": 189
+    },
+    {
+      "round": 2,
+      "index": 22,
+      "query": ".exe",
+      "ms": 4.8,
+      "hits": 27593
+    },
+    {
+      "round": 2,
+      "index": 23,
+      "query": "不存在的条目",
+      "ms": 0.6,
+      "hits": 0
+    },
+    {
+      "round": 2,
+      "index": 24,
+      "query": "backup !data",
+      "ms": 1.3,
+      "hits": 18907
+    },
+    {
+      "round": 2,
+      "index": 25,
+      "query": "ext:jpg;png",
+      "ms": 0.8,
+      "hits": 111200
+    },
+    {
+      "round": 2,
+      "index": 26,
+      "query": "截图",
+      "ms": 0.7,
+      "hits": 19198
+    },
+    {
+      "round": 2,
+      "index": 27,
+      "query": "000037",
+      "ms": 5,
+      "hits": 11
+    },
+    {
+      "round": 2,
+      "index": 28,
+      "query": "sample",
+      "ms": 1.1,
+      "hits": 19210
+    },
+    {
+      "round": 2,
+      "index": 29,
+      "query": "pro",
+      "ms": 0.8,
+      "hits": 19311
+    },
+    {
+      "round": 2,
+      "index": 30,
+      "query": "invoice",
+      "ms": 0.9,
+      "hits": 19214
+    },
+    {
+      "round": 2,
+      "index": 31,
+      "query": "*.jpg",
+      "ms": 4.4,
+      "hits": 55130
+    },
+    {
+      "round": 2,
+      "index": 32,
+      "query": "img",
+      "ms": 0.7,
+      "hits": 0
+    },
+    {
+      "round": 2,
+      "index": 33,
+      "query": "file: report",
+      "ms": 1,
+      "hits": 18958
+    },
+    {
+      "round": 2,
+      "index": 34,
+      "query": ".dll",
+      "ms": 0.8,
+      "hits": 27738
+    },
+    {
+      "round": 2,
+      "index": 35,
+      "query": "7",
+      "ms": 0.7,
+      "hits": 641077
+    },
+    {
+      "round": 2,
+      "index": 36,
+      "query": "ledger",
+      "ms": 2.7,
+      "hits": 19212
+    },
+    {
+      "round": 2,
+      "index": 37,
+      "query": "project",
+      "ms": 3.9,
+      "hits": 19311
+    },
+    {
+      "round": 2,
+      "index": 38,
+      "query": "moni",
+      "ms": 1.1,
+      "hits": 19135
+    },
+    {
+      "round": 2,
+      "index": 39,
+      "query": "0",
+      "ms": 0.8,
+      "hits": 1002000
+    },
+    {
+      "round": 2,
+      "index": 40,
+      "query": "index",
+      "ms": 4.3,
+      "hits": 19133
+    },
+    {
+      "round": 2,
+      "index": 41,
+      "query": "pr",
+      "ms": 1.1,
+      "hits": 19311
+    },
+    {
+      "round": 2,
+      "index": 42,
+      "query": ".txt",
+      "ms": 1,
+      "hits": 55304
+    },
+    {
+      "round": 2,
+      "index": 43,
+      "query": "会议纪要",
+      "ms": 1,
+      "hits": 19282
+    },
+    {
+      "round": 2,
+      "index": 44,
+      "query": "search",
+      "ms": 0.8,
+      "hits": 19345
+    },
+    {
+      "round": 2,
+      "index": 45,
+      "query": "x",
+      "ms": 4.6,
+      "hits": 213713
+    },
+    {
+      "round": 2,
+      "index": 46,
+      "query": "i",
+      "ms": 1,
+      "hits": 559698
+    },
+    {
+      "round": 2,
+      "index": 47,
+      "query": "o",
+      "ms": 0.9,
+      "hits": 589511
+    },
+    {
+      "round": 2,
+      "index": 48,
+      "query": "report .pdf",
+      "ms": 1.3,
+      "hits": 1049
+    },
+    {
+      "round": 2,
+      "index": 49,
+      "query": "合同",
+      "ms": 0.7,
+      "hits": 19287
+    },
+    {
+      "round": 2,
+      "index": 50,
+      "query": "e",
+      "ms": 7.5,
+      "hits": 849444
+    },
+    {
+      "round": 2,
+      "index": 51,
+      "query": "config",
+      "ms": 1,
+      "hits": 18868
+    },
+    {
+      "round": 2,
+      "index": 52,
+      "query": "1",
+      "ms": 4.2,
+      "hits": 640959
+    },
+    {
+      "round": 2,
+      "index": 53,
+      "query": "st",
+      "ms": 1,
+      "hits": 56637
+    },
+    {
+      "round": 2,
+      "index": 54,
+      "query": "mo",
+      "ms": 0.8,
+      "hits": 83209
+    },
+    {
+      "round": 2,
+      "index": 55,
+      "query": ".docx",
+      "ms": 0.8,
+      "hits": 27718
+    },
+    {
+      "round": 2,
+      "index": 56,
+      "query": "meeting",
+      "ms": 0.9,
+      "hits": 19097
+    },
+    {
+      "round": 2,
+      "index": 57,
+      "query": "0000421",
+      "ms": 0.8,
+      "hits": 1
+    },
+    {
+      "round": 2,
+      "index": 58,
+      "query": "数据",
+      "ms": 2.8,
+      "hits": 19043
+    },
+    {
+      "round": 2,
+      "index": 59,
+      "query": "0752325",
+      "ms": 0.5,
+      "hits": 1
+    },
+    {
+      "round": 2,
+      "index": 60,
+      "query": ".csv",
+      "ms": 1,
+      "hits": 27650
+    },
+    {
+      "round": 2,
+      "index": 61,
+      "query": "monitor",
+      "ms": 0.8,
+      "hits": 19135
+    },
+    {
+      "round": 2,
+      "index": 62,
+      "query": "monit",
+      "ms": 0.7,
+      "hits": 19135
+    },
+    {
+      "round": 2,
+      "index": 63,
+      "query": ".rs",
+      "ms": 0.9,
+      "hits": 27659
+    },
+    {
+      "round": 2,
+      "index": 64,
+      "query": "manifest",
+      "ms": 0.9,
+      "hits": 19200
+    },
+    {
+      "round": 2,
+      "index": 65,
+      "query": "ext:png",
+      "ms": 5.1,
+      "hits": 56070
+    },
+    {
+      "round": 2,
+      "index": 66,
+      "query": "js",
+      "ms": 1,
+      "hits": 111052
+    },
+    {
+      "round": 2,
+      "index": 67,
+      "query": "mon",
+      "ms": 1,
+      "hits": 19135
+    },
+    {
+      "round": 2,
+      "index": 68,
+      "query": "README",
+      "ms": 0.8,
+      "hits": 19114
+    },
+    {
+      "round": 2,
+      "index": 69,
+      "query": "in",
+      "ms": 4.4,
+      "hits": 182996
+    },
+    {
+      "round": 2,
+      "index": 70,
+      "query": "项目",
+      "ms": 1,
+      "hits": 18934
+    },
+    {
+      "round": 2,
+      "index": 71,
+      "query": ".json",
+      "ms": 0.9,
+      "hits": 55301
+    },
+    {
+      "round": 2,
+      "index": 72,
+      "query": "ext:docx;pdf",
+      "ms": 0.8,
+      "hits": 83403
+    },
+    {
+      "round": 2,
+      "index": 73,
+      "query": "009531",
+      "ms": 0.4,
+      "hits": 12
+    },
+    {
+      "round": 2,
+      "index": 74,
+      "query": "*.txt",
+      "ms": 0.9,
+      "hits": 55304
+    },
+    {
+      "round": 2,
+      "index": 75,
+      "query": "report",
+      "ms": 4.7,
+      "hits": 18958
+    },
+    {
+      "round": 2,
+      "index": 76,
+      "query": ".mp4",
+      "ms": 1.2,
+      "hits": 27824
+    },
+    {
+      "round": 2,
+      "index": 77,
+      "query": "ab",
+      "ms": 0.9,
+      "hits": 19258
+    },
+    {
+      "round": 2,
+      "index": 78,
+      "query": "计",
+      "ms": 0.9,
+      "hits": 37974
+    },
+    {
+      "round": 2,
+      "index": 79,
+      "query": "monitor",
+      "ms": 4.7,
+      "hits": 19135
+    },
+    {
+      "round": 2,
+      "index": 80,
+      "query": "design",
+      "ms": 1.6,
+      "hits": 19327
+    },
+    {
+      "round": 2,
+      "index": 81,
+      "query": "cache",
+      "ms": 1.1,
+      "hits": 19109
+    },
+    {
+      "round": 2,
+      "index": 82,
+      "query": "02",
+      "ms": 0.8,
+      "hits": 162158
+    },
+    {
+      "round": 2,
+      "index": 83,
+      "query": "settings",
+      "ms": 4.3,
+      "hits": 19037
+    },
+    {
+      "round": 2,
+      "index": 84,
+      "query": "er",
+      "ms": 1,
+      "hits": 199751
+    },
+    {
+      "round": 2,
+      "index": 85,
+      "query": ".zip",
+      "ms": 1,
+      "hits": 27655
+    },
+    {
+      "round": 2,
+      "index": 86,
+      "query": ".jpg",
+      "ms": 1,
+      "hits": 55130
+    },
+    {
+      "round": 2,
+      "index": 87,
+      "query": "projec",
+      "ms": 0.8,
+      "hits": 19311
+    },
+    {
+      "round": 2,
+      "index": 88,
+      "query": "a",
+      "ms": 4.5,
+      "hits": 717383
+    },
+    {
+      "round": 2,
+      "index": 89,
+      "query": "customer",
+      "ms": 1.1,
+      "hits": 18976
+    },
+    {
+      "round": 3,
+      "index": 0,
+      "query": "backup",
+      "ms": 0.9,
+      "hits": 19100
+    },
+    {
+      "round": 3,
+      "index": 1,
+      "query": "918243",
+      "ms": 0.5,
+      "hits": 1
+    },
+    {
+      "round": 3,
+      "index": 2,
+      "query": "文",
+      "ms": 1.2,
+      "hits": 19044
+    },
+    {
+      "round": 3,
+      "index": 3,
+      "query": "309174",
+      "ms": 5.4,
+      "hits": 1
+    },
+    {
+      "round": 3,
+      "index": 4,
+      "query": "abcdef012345",
+      "ms": 0.9,
+      "hits": 0
+    },
+    {
+      "round": 3,
+      "index": 5,
+      "query": "re",
+      "ms": 1.1,
+      "hits": 93772
+    },
+    {
+      "round": 3,
+      "index": 6,
+      "query": "monito",
+      "ms": 0.8,
+      "hits": 19135
+    },
+    {
+      "round": 3,
+      "index": 7,
+      "query": "proje",
+      "ms": 5,
+      "hits": 19311
+    },
+    {
+      "round": 3,
+      "index": 8,
+      "query": "release",
+      "ms": 1.1,
+      "hits": 19260
+    },
+    {
+      "round": 3,
+      "index": 9,
+      "query": "*.pdf",
+      "ms": 0.9,
+      "hits": 55685
+    },
+    {
+      "round": 3,
+      "index": 10,
+      "query": "报告",
+      "ms": 0.8,
+      "hits": 19104
+    },
+    {
+      "round": 3,
+      "index": 11,
+      "query": "设计稿",
+      "ms": 5.1,
+      "hits": 19203
+    },
+    {
+      "round": 3,
+      "index": 12,
+      "query": ".md",
+      "ms": 1.1,
+      "hits": 27800
+    },
+    {
+      "round": 3,
+      "index": 13,
+      "query": "签收单",
+      "ms": 0.7,
+      "hits": 19037
+    },
+    {
+      "round": 3,
+      "index": 14,
+      "query": "proj",
+      "ms": 0.8,
+      "hits": 19311
+    },
+    {
+      "round": 3,
+      "index": 15,
+      "query": "预算",
+      "ms": 5.6,
+      "hits": 18940
+    },
+    {
+      "round": 3,
+      "index": 16,
+      "query": "de",
+      "ms": 0.9,
+      "hits": 146548
+    },
+    {
+      "round": 3,
+      "index": 17,
+      "query": ".pdf",
+      "ms": 0.9,
+      "hits": 55685
+    },
+    {
+      "round": 3,
+      "index": 18,
+      "query": "runtime",
+      "ms": 0.9,
+      "hits": 19264
+    },
+    {
+      "round": 3,
+      "index": 19,
+      "query": "报",
+      "ms": 5.3,
+      "hits": 38017
+    },
+    {
+      "round": 3,
+      "index": 20,
+      "query": "project",
+      "ms": 1.1,
+      "hits": 19311
+    },
+    {
+      "round": 3,
+      "index": 21,
+      "query": "project design",
+      "ms": 1.1,
+      "hits": 189
+    },
+    {
+      "round": 3,
+      "index": 22,
+      "query": ".exe",
+      "ms": 0.8,
+      "hits": 27593
+    },
+    {
+      "round": 3,
+      "index": 23,
+      "query": "不存在的条目",
+      "ms": 5.2,
+      "hits": 0
+    },
+    {
+      "round": 3,
+      "index": 24,
+      "query": "backup !data",
+      "ms": 1.5,
+      "hits": 18907
+    },
+    {
+      "round": 3,
+      "index": 25,
+      "query": "ext:jpg;png",
+      "ms": 0.9,
+      "hits": 111200
+    },
+    {
+      "round": 3,
+      "index": 26,
+      "query": "截图",
+      "ms": 0.8,
+      "hits": 19198
+    },
+    {
+      "round": 3,
+      "index": 27,
+      "query": "000037",
+      "ms": 5.2,
+      "hits": 11
+    },
+    {
+      "round": 3,
+      "index": 28,
+      "query": "sample",
+      "ms": 1,
+      "hits": 19210
+    },
+    {
+      "round": 3,
+      "index": 29,
+      "query": "pro",
+      "ms": 1.2,
+      "hits": 19311
+    },
+    {
+      "round": 3,
+      "index": 30,
+      "query": "invoice",
+      "ms": 1,
+      "hits": 19214
+    },
+    {
+      "round": 3,
+      "index": 31,
+      "query": "*.jpg",
+      "ms": 4.7,
+      "hits": 55130
+    },
+    {
+      "round": 3,
+      "index": 32,
+      "query": "img",
+      "ms": 1.8,
+      "hits": 0
+    },
+    {
+      "round": 3,
+      "index": 33,
+      "query": "file: report",
+      "ms": 1.5,
+      "hits": 18958
+    },
+    {
+      "round": 3,
+      "index": 34,
+      "query": ".dll",
+      "ms": 6.6,
+      "hits": 27738
+    },
+    {
+      "round": 3,
+      "index": 35,
+      "query": "7",
+      "ms": 2.8,
+      "hits": 641077
+    },
+    {
+      "round": 3,
+      "index": 36,
+      "query": "ledger",
+      "ms": 4.5,
+      "hits": 19212
+    },
+    {
+      "round": 3,
+      "index": 37,
+      "query": "project",
+      "ms": 5.7,
+      "hits": 19311
+    },
+    {
+      "round": 3,
+      "index": 38,
+      "query": "moni",
+      "ms": 4.3,
+      "hits": 19135
+    },
+    {
+      "round": 3,
+      "index": 39,
+      "query": "0",
+      "ms": 8.6,
+      "hits": 1002000
+    },
+    {
+      "round": 3,
+      "index": 40,
+      "query": "index",
+      "ms": 5,
+      "hits": 19133
+    },
+    {
+      "round": 3,
+      "index": 41,
+      "query": "pr",
+      "ms": 1.2,
+      "hits": 19311
+    },
+    {
+      "round": 3,
+      "index": 42,
+      "query": ".txt",
+      "ms": 0.9,
+      "hits": 55304
+    },
+    {
+      "round": 3,
+      "index": 43,
+      "query": "会议纪要",
+      "ms": 1.1,
+      "hits": 19282
+    },
+    {
+      "round": 3,
+      "index": 44,
+      "query": "search",
+      "ms": 5.1,
+      "hits": 19345
+    },
+    {
+      "round": 3,
+      "index": 45,
+      "query": "x",
+      "ms": 1,
+      "hits": 213713
+    },
+    {
+      "round": 3,
+      "index": 46,
+      "query": "i",
+      "ms": 0.8,
+      "hits": 559698
+    },
+    {
+      "round": 3,
+      "index": 47,
+      "query": "o",
+      "ms": 0.9,
+      "hits": 589511
+    },
+    {
+      "round": 3,
+      "index": 48,
+      "query": "report .pdf",
+      "ms": 5.7,
+      "hits": 1049
+    },
+    {
+      "round": 3,
+      "index": 49,
+      "query": "合同",
+      "ms": 1.1,
+      "hits": 19287
+    },
+    {
+      "round": 3,
+      "index": 50,
+      "query": "e",
+      "ms": 0.8,
+      "hits": 849444
+    },
+    {
+      "round": 3,
+      "index": 51,
+      "query": "config",
+      "ms": 0.8,
+      "hits": 18868
+    },
+    {
+      "round": 3,
+      "index": 52,
+      "query": "1",
+      "ms": 4.8,
+      "hits": 640959
+    },
+    {
+      "round": 3,
+      "index": 53,
+      "query": "st",
+      "ms": 1.2,
+      "hits": 56637
+    },
+    {
+      "round": 3,
+      "index": 54,
+      "query": "mo",
+      "ms": 0.9,
+      "hits": 83209
+    },
+    {
+      "round": 3,
+      "index": 55,
+      "query": ".docx",
+      "ms": 0.8,
+      "hits": 27718
+    },
+    {
+      "round": 3,
+      "index": 56,
+      "query": "meeting",
+      "ms": 4.8,
+      "hits": 19097
+    },
+    {
+      "round": 3,
+      "index": 57,
+      "query": "0000421",
+      "ms": 0.8,
+      "hits": 1
+    },
+    {
+      "round": 3,
+      "index": 58,
+      "query": "数据",
+      "ms": 1.1,
+      "hits": 19043
+    },
+    {
+      "round": 3,
+      "index": 59,
+      "query": "0752325",
+      "ms": 0.4,
+      "hits": 1
+    },
+    {
+      "round": 3,
+      "index": 60,
+      "query": ".csv",
+      "ms": 0.8,
+      "hits": 27650
+    },
+    {
+      "round": 3,
+      "index": 61,
+      "query": "monitor",
+      "ms": 0.8,
+      "hits": 19135
+    },
+    {
+      "round": 3,
+      "index": 62,
+      "query": "monit",
+      "ms": 4.4,
+      "hits": 19135
+    },
+    {
+      "round": 3,
+      "index": 63,
+      "query": ".rs",
+      "ms": 1,
+      "hits": 27659
+    },
+    {
+      "round": 3,
+      "index": 64,
+      "query": "manifest",
+      "ms": 0.9,
+      "hits": 19200
+    },
+    {
+      "round": 3,
+      "index": 65,
+      "query": "ext:png",
+      "ms": 0.9,
+      "hits": 56070
+    },
+    {
+      "round": 3,
+      "index": 66,
+      "query": "js",
+      "ms": 0.9,
+      "hits": 111052
+    },
+    {
+      "round": 3,
+      "index": 67,
+      "query": "mon",
+      "ms": 5.3,
+      "hits": 19135
+    },
+    {
+      "round": 3,
+      "index": 68,
+      "query": "README",
+      "ms": 1.1,
+      "hits": 19114
+    },
+    {
+      "round": 3,
+      "index": 69,
+      "query": "in",
+      "ms": 0.9,
+      "hits": 182996
+    },
+    {
+      "round": 3,
+      "index": 70,
+      "query": "项目",
+      "ms": 5,
+      "hits": 18934
+    },
+    {
+      "round": 3,
+      "index": 71,
+      "query": ".json",
+      "ms": 1.1,
+      "hits": 55301
+    },
+    {
+      "round": 3,
+      "index": 72,
+      "query": "ext:docx;pdf",
+      "ms": 0.9,
+      "hits": 83403
+    },
+    {
+      "round": 3,
+      "index": 73,
+      "query": "009531",
+      "ms": 0.4,
+      "hits": 12
+    },
+    {
+      "round": 3,
+      "index": 74,
+      "query": "*.txt",
+      "ms": 1,
+      "hits": 55304
+    },
+    {
+      "round": 3,
+      "index": 75,
+      "query": "report",
+      "ms": 4.8,
+      "hits": 18958
+    },
+    {
+      "round": 3,
+      "index": 76,
+      "query": ".mp4",
+      "ms": 1.4,
+      "hits": 27824
+    },
+    {
+      "round": 3,
+      "index": 77,
+      "query": "ab",
+      "ms": 0.8,
+      "hits": 19258
+    },
+    {
+      "round": 3,
+      "index": 78,
+      "query": "计",
+      "ms": 0.7,
+      "hits": 37974
+    },
+    {
+      "round": 3,
+      "index": 79,
+      "query": "monitor",
+      "ms": 4.6,
+      "hits": 19135
+    },
+    {
+      "round": 3,
+      "index": 80,
+      "query": "design",
+      "ms": 1.1,
+      "hits": 19327
+    },
+    {
+      "round": 3,
+      "index": 81,
+      "query": "cache",
+      "ms": 0.9,
+      "hits": 19109
+    },
+    {
+      "round": 3,
+      "index": 82,
+      "query": "02",
+      "ms": 1,
+      "hits": 162158
+    },
+    {
+      "round": 3,
+      "index": 83,
+      "query": "settings",
+      "ms": 0.8,
+      "hits": 19037
+    },
+    {
+      "round": 3,
+      "index": 84,
+      "query": "er",
+      "ms": 4.6,
+      "hits": 199751
+    },
+    {
+      "round": 3,
+      "index": 85,
+      "query": ".zip",
+      "ms": 1.1,
+      "hits": 27655
+    },
+    {
+      "round": 3,
+      "index": 86,
+      "query": ".jpg",
+      "ms": 0.8,
+      "hits": 55130
+    },
+    {
+      "round": 3,
+      "index": 87,
+      "query": "projec",
+      "ms": 0.7,
+      "hits": 19311
+    },
+    {
+      "round": 3,
+      "index": 88,
+      "query": "a",
+      "ms": 0.8,
+      "hits": 717383
+    },
+    {
+      "round": 3,
+      "index": 89,
+      "query": "customer",
+      "ms": 5.1,
+      "hits": 18976
+    }
+  ]
+}
